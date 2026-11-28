@@ -5,7 +5,7 @@ from __future__ import annotations
 import pygame
 import pytest
 
-from conftest import drive, pump
+from conftest import drive, frame, pump
 
 import main
 from education.starter_code import COMMANDS_BY_STAGE, EDITOR_PLACEHOLDER
@@ -15,7 +15,8 @@ from ui.modals import HintModal, NoticeModal
 
 
 @pytest.fixture()
-def app():
+def app(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHON_MAZE_SAVE", str(tmp_path / "saves"))
     application = main.App()
     yield application
     pygame.quit()
@@ -201,7 +202,57 @@ def test_next_level_notice_advances_and_resets_the_view(app):
     app.modal_action("next_level")
     assert app.session.level_index == 1
     assert app.session.coins == mission_one.LEVELS[1].start_coins
-    assert app.doc.text == mission_one.LEVELS[0].reference_code
+    assert app.current_key() == "maze_level_2"
+    assert app.doc.text == "", "level 2 opens its own empty file"
+
+
+def test_every_mission_keeps_its_own_file(app):
+    app.switch_level(0)
+    app.doc.set_text("move_one_step_right()\n")
+    app.switch_level(1)
+    assert app.doc.text == "", "level 2 must not show level 1's code"
+    app.doc.set_text("for i in range(2):\n    move_one_step_left()\n")
+    app.switch_level(0)
+    assert app.doc.text == "move_one_step_right()\n", "level 1 still has its own code"
+    app.switch_stage(1)
+    assert app.doc.text == "", "the Create mission starts from its own file"
+    app.doc.set_text("player_name = input('Name? ')\n")
+    app.switch_stage(3)
+    assert app.doc.text == ""
+    app.switch_stage(2)
+    assert app.doc.text == "move_one_step_right()\n", "back on the level 1 file"
+    assert app.buffers["maze_level_2"] == "for i in range(2):\n    move_one_step_left()\n"
+
+
+def test_code_is_saved_and_comes_back_on_the_next_launch(app):
+    app.switch_level(2)
+    app.doc.set_text("move_one_step_right()\n")
+    app.handle_action("run")
+    drive(app, timeout=10.0)
+    assert app.saves.path.exists(), "running the code must autosave it"
+    app.flush_saves()
+    restarted = main.App()
+    try:
+        restarted.switch_level(2)
+        assert restarted.doc.text == "move_one_step_right()\n"
+        restarted.switch_level(0)
+        assert restarted.doc.text == "", "an untouched level stays empty"
+    finally:
+        pygame.quit()
+
+
+def test_a_long_program_finishes_soon_after_the_base(app):
+    app.switch_level(0)
+    app.doc.set_text("move_one_step_right()\n" * 60)
+    app.handle_action("run")
+    pump(app, lambda: app.session.reached_base, timeout=10.0, label="the base")
+    frames = 0
+    while app.session.notice is None and frames < 120:
+        frame(app)
+        frames += 1
+    assert app.session.notice is not None, "the level card must not wait for 55 extra moves"
+    assert app.session.notice.title.startswith("Level 1")
+    assert frames < 120
 
 
 def test_full_campaign_golden(app):

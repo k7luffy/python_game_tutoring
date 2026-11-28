@@ -4,5 +4,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Student autosave (created on first run)
+saves/
+
 # macOS files
 .DS_Store

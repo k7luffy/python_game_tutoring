@@ -91,9 +91,11 @@ Starting `game/main.py` with a Python that does not have pygame prints a message
 names that Python and points back to the launcher.
 
 The game opens in a resizable window at 1280 × 800. The drawing canvas is 1440 × 900 and
-scales to fit. The left side is the arena; the right side is the code editor. Every stage
-opens with an **empty editor**: the game supplies the mission, a permanent command strip
-and progressive hints, never the answer code.
+scales to fit. The left side is the arena; the right side is the code editor. Every mission
+has its own file: the Create mission, each of the four maze levels and the Boss each open an
+**empty editor** the first time, and the game supplies the mission, a permanent command strip
+and progressive hints, never the answer code. Code a student has written comes back the next
+time they open the game.
 
 ### Game controls
 
@@ -110,6 +112,24 @@ and progressive hints, never the answer code.
 | Sound | **Sound / Muted** button in the header |
 | Progressive hints | the **Hint** button beside the mission title |
 | Preview a maze level | click the level dots (**1–4**) on the Maze stage |
+
+### Files and autosave
+
+Each mission keeps its own file, so changing level never drags the previous level's code
+along. The tab above the editor names the file — `mission_1_create.py`, `maze_level_1.py`
+to `maze_level_4.py`, and `mission_3_boss.py` — and shows **Saved** once it is on disk.
+
+Code is saved automatically: half a second after typing stops, when the program is run,
+when the student changes mission, and when the game is closed. The save file is
+`saves/code.json` in the project folder. If that folder is read-only (a shared or managed
+laptop), the game saves in `~/.python_maze_adventure/saves/` instead; set the
+`PYTHON_MAZE_SAVE` environment variable to choose another folder. **Restart all** clears the
+campaign *and* every saved file.
+
+While a program runs, the line under the console shows how many actions it has taken and
+how many seconds have passed, so a long program never looks like a freeze. Once a level's
+result can no longer change — the base is reached or the coins run out — the rest of the
+program is answered at once instead of animating every remaining move.
 
 ### The three stages
 
@@ -128,7 +148,8 @@ and progressive hints, never the answer code.
 | 3 | Save Your Coins | 22 | The shortest route costs 26, so the coin on the route is compulsory |
 | 4 | The Chest Detour | 33 | The final level: the shortest route runs out of coins; only a dead-end chest pays for the long way |
 
-Reaching the base passes the level; running out of coins before the base fails it. The
+Reaching the base passes the level; running out of coins before the base fails it. A long
+program that keeps moving afterwards still shows the level card straight away. The
 final base tops the player up to exactly **50 coins**, and a Boss practice run starts with
 the same 50. Every Boss move also costs 1 coin: the shortest walk from the start to the
 attack pad is 20 steps, so the robot arrives with exactly 30 coins.
@@ -180,7 +201,8 @@ python -m pytest tests/ -q
 
 The tests run headlessly (dummy SDL drivers), so no window or sound device is needed.
 They cover the four-level maze economy, every reference route, progressive hints, sandbox
-limits, session rules, empty-editor behaviour, friendly error messages, the full
+limits, session rules, empty-editor behaviour, one file per mission, autosave across a
+restart, friendly error messages, the full
 Create → four levels → Boss campaign, the answer key, and consistency between the game,
 the slides, the lesson plan and this README.
 
@@ -197,6 +219,7 @@ python_Arena/
 │   ├── assets/              generated sprites and icon
 │   ├── tools/               asset builder
 │   └── requirements.txt
+├── saves/                   student autosave (created on first run, not in git)
 ├── tests/                   pytest suite
 ├── answers/
 │   └── answer_key.html      teacher-only answer key
@@ -240,6 +263,12 @@ python_Arena/
   delete `.venv` and let the launcher build it again.
 - **The window is too large or too small** — the game is resizable. Drag the window edge,
   or press **F11** for full screen. The canvas keeps its 16:9 shape.
+- **The game says it cannot save the code** — the project folder is read-only, which is
+  common on managed laptops. The game keeps working and falls back to
+  `~/.python_maze_adventure/saves/`. To keep the files with the project instead, copy it to
+  a writable folder or set `PYTHON_MAZE_SAVE` to a folder the student can write to.
+- **Students share a laptop** — they all open the same save file. Use **Restart all**
+  between students, or set `PYTHON_MAZE_SAVE` to a separate folder per student.
 - **No sound in class** — click **Sound** to switch to **Muted**. The game is fully usable
   silently.
 - **The slides do not change** — click the deck first so the browser has keyboard focus.
@@ -257,8 +286,9 @@ python_Arena/
 ## Limitations
 
 - The project contains one campaign (the Coin Mission): Create, four maze levels and the
-  Boss. There is no save file; code is kept while the app is open but is not stored
-  between launches.
+  Boss. Code is saved per mission in one file (`saves/code.json`); there is no list of
+  named students, so a shared laptop needs **Restart all** or a separate
+  `PYTHON_MAZE_SAVE` folder per student.
 - The sandbox deliberately blocks imports, classes and private names, and limits programs
   to 200 game actions and 20 seconds of run time. It is a teaching tool, not a general
   Python environment.

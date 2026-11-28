@@ -48,6 +48,36 @@ def test_wall_blocks_without_charging(session):
     assert "BONK" in console_text(session)
 
 
+def test_a_decided_level_freezes_the_score(session):
+    spec = LEVELS[0]
+    session.select_level(0)
+    session.start_run(spec.reference_code + "move_one_step_left()\n" * 20)
+    drive(session, timeout=25.0)
+    assert session.reached_base is True
+    assert session.coins == spec.expected_coins, "moves after the base must not spend coins"
+    assert session.steps == spec.expected_steps
+
+
+def test_a_decided_level_is_answered_at_once(session):
+    spec = LEVELS[0]
+    session.select_level(0)
+    session.start_run(spec.reference_code + "for i in range(250):\n    move_one_step_right()\n")
+    drive(session, timeout=25.0)
+    assert session.reached_base is True
+    assert session.fast_forward is True
+    assert session.notice is not None and session.notice.title.startswith("Level 1"), (
+        "a limit reached after the base must not hide the win"
+    )
+
+
+def test_repeated_wall_bumps_stop_filling_the_console(session):
+    session.select_level(0)
+    session.start_run("for i in range(10):\n    move_one_step_up()\n")
+    drive(session)
+    assert session.coins == LEVELS[0].start_coins
+    assert console_text(session).count("BONK") <= 3
+
+
 def test_coin_value_is_fresh_inside_the_program(session):
     session.select_level(0)
     session.start_run("move_one_step_right()\nprint('coins now', coins)\n")

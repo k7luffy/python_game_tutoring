@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+# Never write the autosave into the real project folder during a test run.
+os.environ.setdefault("PYTHON_MAZE_SAVE", tempfile.mkdtemp(prefix="maze-saves-"))
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"

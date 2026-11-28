@@ -17,6 +17,7 @@ DEFAULT_WEAPON_POWER = 5
 
 # ---------------------------------------------------------------- sandbox
 MAX_ACTIONS = 200          # directional move commands and other game actions
+FAST_FORWARD_LIMIT = 500   # actions answered per frame once a level is decided
 MAX_OUTPUT_LINES = 400     # guards against a runaway print loop
 FUEL_BUDGET = 2_000_000    # executed line events before we stop the program
 TIME_LIMIT_SECONDS = 20.0  # excludes time spent waiting for animation/input

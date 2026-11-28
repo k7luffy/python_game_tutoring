@@ -105,6 +105,8 @@ class Session:
         self.checkpoint_coins = 0
         self.practice_run = False
         self.run_state = C.RUN_IDLE
+        self.fast_forward = False
+        self.blocked_streak = 0
         self.runner: StudentRunner | None = None
         self.outcome: RunOutcome | None = None
         self.notice: Notice | None = None
@@ -155,8 +157,25 @@ class Session:
             else:
                 self.coins = C.PRACTICE_COINS
                 self.practice_run = True
+        self.fast_forward = False
+        self.blocked_streak = 0
         self.anim = None
         self.effects = []
+
+    @property
+    def mission_over(self) -> bool:
+        """True once the result of this level can no longer change.
+
+        A long program keeps running after the base is reached (or after the
+        last coin is spent).  The world then freezes and the remaining
+        commands are answered at once, so a student who wrote a hundred
+        moves does not wait a minute for a level that is already decided.
+        """
+        if self.stage == C.STAGE_MAZE:
+            return self.reached_base or self.mission_failed
+        if self.stage == C.STAGE_BOSS:
+            return self.boss_defeated or self.mission_failed
+        return False
 
     def select_stage(self, stage: int) -> None:
         self.stop_run(silent=True)
@@ -284,6 +303,8 @@ class Session:
             self.pending = None
             self._bridge().respond(request, self.pending_result)
             self.last_activity = now
+            if self.mission_over:
+                self.fast_forward = True
         # expire effects
         if self.effects:
             self.effects = [e for e in self.effects if not e.finished(now)]
@@ -293,6 +314,15 @@ class Session:
         if self.run_state == C.RUN_RUNNING and self.pending is None and self.waiting_input is None:
             request = self._bridge().poll()
             if request is not None:
+                self._handle(request, now)
+        # once the level is decided, race through the rest of the program
+        if self.fast_forward and self.pending is None and self.waiting_input is None:
+            for _ in range(C.FAST_FORWARD_LIMIT):
+                if self.run_state != C.RUN_RUNNING or self.waiting_input is not None:
+                    break
+                request = self._bridge().poll()
+                if request is None:
+                    break
                 self._handle(request, now)
         # watch for a worker that has stopped responding
         if self.run_state == C.RUN_RUNNING and self.waiting_input is None:
@@ -327,13 +357,19 @@ class Session:
             result, duration = self._handle_attack(now, guarded)
         else:
             result = {"coins": self.coins}
+        decided = self.mission_over
         duration = duration / self.speed if self.speed > 0 else 0.0
+        if self.fast_forward:
+            duration = 0.0
+        self.last_activity = now
+        if duration <= 0:
+            self._bridge().respond(request, result)
+            if decided:
+                self.fast_forward = True
+            return
         self.pending = request
         self.pending_result = result
         self.pending_until = now + duration
-        self.last_activity = now
-        if duration <= 0:
-            self.pending_until = now  # resolved on the next update tick
 
     def _handle_move(self, now: float, direction: str) -> tuple[dict, float]:
         player = self.player
@@ -341,30 +377,46 @@ class Session:
         before_facing = player.facing
         if direction not in C.DIRECTION_NAMES:
             return {"coins": self.coins, "moved": False, "blocked": "direction"}, 0.0
+        if self.mission_over:
+            # The level is decided: keep the final coins and steps as they
+            # are and answer the rest of the program at once.
+            return {"coins": self.coins, "moved": False, "blocked": "over"}, 0.0
         facing = C.DIRECTION_NAMES.index(direction)
         player.facing = facing
         goal = self.maze.goal if self.stage == C.STAGE_BOSS else self.maze.base
         if self.coins <= 0:
-            self.console.add("No coins left! Your robot cannot take another step.", "error")
+            self.blocked_streak += 1
+            quiet = self.blocked_streak > 3
+            if not quiet:
+                self.console.add("No coins left! Your robot cannot take another step.", "error")
+                self.effects.append(
+                    Effect("bump", now, 0.3, player.x, player.y, "0 coins", C.COL_RED)
+                )
+                self._sound("error")
             if (player.x, player.y) != goal:
                 self.mission_failed = True
-            self.effects.append(Effect("bump", now, 0.3, player.x, player.y, "0 coins", C.COL_RED))
-            self._sound("error")
-            return {"coins": self.coins, "moved": False, "blocked": "coins"}, 0.25
+            return {"coins": self.coins, "moved": False, "blocked": "coins"}, 0.25 if not quiet else 0.05
         tx = player.x + C.DIRECTION_DX[facing]
         ty = player.y + C.DIRECTION_DY[facing]
         if self.stage == C.STAGE_BOSS and (tx, ty) == self.maze.base:
-            self.console.add(
-                "The boss blocks that tile! Stand on the attack pad above it.", "warn"
-            )
-            self.effects.append(Effect("bump", now, 0.35, tx, ty, "BOSS", C.COL_RED))
-            self._sound("bump")
-            return {"coins": self.coins, "moved": False, "blocked": "boss"}, 0.30
+            self.blocked_streak += 1
+            quiet = self.blocked_streak > 3
+            if not quiet:
+                self.console.add(
+                    "The boss blocks that tile! Stand on the attack pad above it.", "warn"
+                )
+                self.effects.append(Effect("bump", now, 0.35, tx, ty, "BOSS", C.COL_RED))
+                self._sound("bump")
+            return {"coins": self.coins, "moved": False, "blocked": "boss"}, 0.30 if not quiet else 0.05
         if self.maze.is_wall(tx, ty):
-            self.console.add("BONK! A stone wall blocks the way. (No coins used.)", "warn")
-            self.effects.append(Effect("bump", now, 0.35, tx, ty, "", C.COL_STONE_LIGHT))
-            self._sound("bump")
-            return {"coins": self.coins, "moved": False, "blocked": "wall"}, 0.30
+            self.blocked_streak += 1
+            quiet = self.blocked_streak > 3
+            if not quiet:
+                self.console.add("BONK! A stone wall blocks the way. (No coins used.)", "warn")
+                self.effects.append(Effect("bump", now, 0.35, tx, ty, "", C.COL_STONE_LIGHT))
+                self._sound("bump")
+            return {"coins": self.coins, "moved": False, "blocked": "wall"}, 0.30 if not quiet else 0.05
+        self.blocked_streak = 0
         player.x, player.y = tx, ty
         player.steps += 1
         self.steps += 1
@@ -431,8 +483,7 @@ class Session:
             self.console.add("There is no boss to attack in this stage.", "warn")
             return {"coins": self.coins, "hit": False, "reason": "no boss"}, 0.2
         if self.boss_defeated:
-            self.console.add("The boss is already defeated. Nice work!", "ok")
-            return {"coins": self.coins, "hit": True, "reason": "already"}, 0.2
+            return {"coins": self.coins, "hit": True, "reason": "already"}, 0.0
         pad = self.maze.goal
         if pad is not None and (self.player.x, self.player.y) != pad:
             self.attack_off_pad = True
@@ -505,7 +556,12 @@ class Session:
         if outcome.status == "cancelled":
             self.console.add("Program stopped.", "warn")
             return
-        if outcome.card is not None:
+        won = self.mission_over and not self.mission_failed
+        if outcome.card is not None and won:
+            # The base was already reached, so a limit reached afterwards is
+            # not the result of the mission: report the win and log the card.
+            self._log_card(outcome.card)
+        elif outcome.card is not None:
             self.error_card = outcome.card
             self._log_card(outcome.card)
             self.notice = Notice(

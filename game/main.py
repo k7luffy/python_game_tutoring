@@ -35,8 +35,9 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 
 from engine import constants as C
+from engine import saves
 from engine.session import Session
-from education.starter_code import COMMANDS_BY_STAGE, EDITOR_PLACEHOLDER, STARTER_CODE
+from education.starter_code import COMMANDS_BY_STAGE, EDITOR_PLACEHOLDER
 from missions import mission_one
 from ui.arena import ArenaView
 from ui.console import ConsoleView
@@ -68,16 +69,24 @@ class App:
         self.sprites = SpriteBank()
         self.sound = SoundBank()
         self.session = Session()
+        self.saves = saves.SaveStore()
+        self.file_keys = saves.file_keys(self.session.level_count)
+        self.buffers = {key: "" for key in self.file_keys}
+        for key, text in self.saves.load().items():
+            if key in self.buffers:  # ignore files from another version of the game
+                self.buffers[key] = text
+        self.dirty = False
+        self.save_warned = False
+        self.save_checked_at = 0.0
+        self.stage = 1
         self.doc = Document()
-        self.doc.set_text(STARTER_CODE[1])
+        self.doc.set_text(self.buffers[self.current_key()])
         self.editor = Editor(self.doc, self.fonts.code(16))
         self.editor.focused = True
         self.editor.placeholder = EDITOR_PLACEHOLDER[1]
         self.console_view = ConsoleView()
         self.console_view.font = self.fonts.code(14)
         self.arena = ArenaView(self.session, self.sprites, self.fonts)
-        self.stage = 1
-        self.buffers = dict(STARTER_CODE)
         self.modal = None
         self.last_notice = None
         self.show_route = False
@@ -133,8 +142,9 @@ class App:
         self.status_rect = pygame.Rect(32, 844, 700, 32)
         self.command_rect = pygame.Rect(768, 164, 640, 84)
         self.boss_bar_rect = pygame.Rect(300, 120, 212, 22)
-        self.editor.set_rect(pygame.Rect(768, 256, 640, 344))
-        self.console_view.set_rect(pygame.Rect(768, 612, 640, 246))
+        self.file_rect = pygame.Rect(768, 252, 640, 26)
+        self.editor.set_rect(pygame.Rect(768, 282, 640, 340))
+        self.console_view.set_rect(pygame.Rect(768, 634, 640, 224))
         self.arena.set_rect(self.maze_rect)
         if self.modal is not None:
             self.modal.layout(C.WINDOW_WIDTH, C.WINDOW_HEIGHT)
@@ -147,52 +157,85 @@ class App:
         return surface
 
     # ------------------------------------------------------------ stage flow
+    def current_key(self) -> str:
+        """The editor file that belongs to the mission on screen."""
+        if self.stage == C.STAGE_MAZE:
+            return saves.maze_key(self.session.level_index + 1)
+        return saves.CREATE if self.stage == C.STAGE_CREATE else saves.BOSS
+
+    def sync_code(self) -> bool:
+        """Copy the editor into its own file; True when anything changed."""
+        key = self.current_key()
+        text = self.doc.text
+        if self.buffers.get(key) == text:
+            return False
+        self.buffers[key] = text
+        self.dirty = True
+        return True
+
+    def flush_saves(self) -> None:
+        """Write the autosave file when there is something new to write."""
+        if not self.dirty:
+            return
+        if self.saves.save(self.buffers):
+            self.dirty = False
+        elif not self.save_warned:
+            self.save_warned = True
+            self.session.console.add(
+                "Auto-save could not write to " + str(self.saves.path)
+                + ". Copy your code somewhere safe before closing.",
+                "warn",
+            )
+
+    def autosave(self, now: float) -> None:
+        """Save the code half a second after the last edit."""
+        if now - self.save_checked_at < 0.5:
+            return
+        self.save_checked_at = now
+        self.sync_code()
+        self.flush_saves()
+
+    def _show_current_file(self) -> None:
+        """Put the current mission's own file in the editor."""
+        self.doc.set_text(self.buffers.get(self.current_key(), ""))
+        self.doc.error_line = None
+        self.editor.scroll_row = 0
+        self.editor.scroll_x = 0
+        self.editor.focused = True
+        self.editor.placeholder = EDITOR_PLACEHOLDER[self.stage]
+        self.console_view.reset()
+        self.arena.set_rect(self.maze_rect)
+        self.arena.invalidate()
+        self.show_route = False
+        self.hint_step = 0
+        self.modal = None
+        self.last_notice = self.session.notice
+
     def switch_stage(self, stage: int, force: bool = False) -> None:
         if self.session.running:
             self.session.stop_run(silent=True)
         if not force:
-            self.buffers[self.stage] = self.doc.text
+            self.sync_code()
+            self.flush_saves()
         self.stage = stage
         self.session.select_stage(stage)
-        self.doc.set_text(self.buffers[stage])
-        self.editor.scroll_row = 0
-        self.editor.scroll_x = 0
-        self.editor.focused = True
-        self.editor.placeholder = EDITOR_PLACEHOLDER[stage]
-        self.editor.scroll_row = 0
-        self.console_view.reset()
-        self.arena.set_rect(self.maze_rect)
-        self.arena.invalidate()
-        self.show_route = False
-        self.hint_step = 0
-        self.modal = None
-        self.last_notice = self.session.notice
+        self._show_current_file()
 
     def switch_level(self, index: int) -> None:
-        """Jump to one of the four maze levels (level dots / Next level)."""
+        """Jump to one maze level, showing that level's own file."""
         if self.session.running:
             self.session.stop_run(silent=True)
-        if self.stage != C.STAGE_MAZE:
-            self.buffers[self.stage] = self.doc.text
-            self.buffers[C.STAGE_MAZE] = self.buffers.get(C.STAGE_MAZE, "")
+        self.sync_code()
+        self.flush_saves()
         self.stage = C.STAGE_MAZE
         self.session.select_level(index)
-        self.doc.set_text(self.buffers.get(C.STAGE_MAZE, ""))
-        self.editor.scroll_row = 0
-        self.editor.scroll_x = 0
-        self.editor.focused = True
-        self.editor.placeholder = EDITOR_PLACEHOLDER[C.STAGE_MAZE]
-        self.console_view.reset()
-        self.arena.set_rect(self.maze_rect)
-        self.arena.invalidate()
-        self.show_route = False
-        self.hint_step = 0
-        self.modal = None
-        self.last_notice = self.session.notice
+        self._show_current_file()
 
     def restart_all(self) -> None:
         self.session.reset_all()
-        self.buffers = dict(STARTER_CODE)
+        self.buffers = {key: "" for key in self.file_keys}
+        self.dirty = True
+        self.flush_saves()
         self.stage = 1
         self.switch_stage(1, force=True)
         self.sound.play("click")
@@ -202,7 +245,8 @@ class App:
             self.session.stop_run()
             self.sound.play("click")
             return
-        self.buffers[self.stage] = self.doc.text
+        self.sync_code()
+        self.flush_saves()
         self.doc.error_line = None
         self.session.start_run(self.doc.text)
         self.sound.play("click")
@@ -370,18 +414,10 @@ class App:
         elif action == "next_level":
             self.session.notice = None
             self.modal = None
+            self.sync_code()
+            self.flush_saves()
             if self.session.advance_level():
-                self.doc.set_text(self.buffers.get(C.STAGE_MAZE, ""))
-                self.editor.scroll_row = 0
-                self.editor.scroll_x = 0
-                self.editor.focused = True
-                self.editor.placeholder = EDITOR_PLACEHOLDER[C.STAGE_MAZE]
-                self.console_view.reset()
-                self.arena.set_rect(self.maze_rect)
-                self.arena.invalidate()
-                self.show_route = False
-                self.hint_step = 0
-                self.last_notice = self.session.notice
+                self._show_current_file()
             self.sound.play("success")
         elif action == "retry":
             self.session.notice = None
@@ -412,6 +448,7 @@ class App:
 
     def update(self, now: float) -> None:
         self.session.update(now)
+        self.autosave(now)
         for name in self.session.sounds:
             self.sound.play(name)
         self.session.sounds.clear()
@@ -624,10 +661,32 @@ class App:
         for key in ("run", "reset", "speed", "restart", "clear"):
             self.buttons[key].draw(canvas, self.fonts, mouse)
         self._draw_commands()
+        self._draw_file_tab()
         self.editor.draw(canvas, now)
         self.console_view.draw(canvas, self.fonts, self.session.console, now)
-        draw_text(canvas, "Ctrl+Enter run  ·  Esc stop  ·  F1 help  ·  Tab indents",
-                  self.fonts.body(11), C.COL_TEXT_FAINT, (self.right_panel.centerx, 868), align="midtop")
+        if self.session.running:
+            runner = self.session.runner
+            actions = runner.actions if runner is not None else 0
+            elapsed = max(0.0, now - self.session.run_started_at)
+            hint = f"Running: {actions} actions, {elapsed:.0f}s  ·  Esc stops"
+            colour = C.COL_CYAN
+        else:
+            hint = "Ctrl+Enter run  ·  Esc stop  ·  F1 help  ·  Tab indents"
+            colour = C.COL_TEXT_FAINT
+        draw_text(canvas, hint, self.fonts.body(11), colour,
+                  (self.right_panel.centerx, 868), align="midtop")
+
+    def _draw_file_tab(self) -> None:
+        """Name the file the editor is showing, and say when it is saved."""
+        rect = self.file_rect
+        pygame.draw.rect(self.canvas, (22, 28, 54), rect)
+        pygame.draw.rect(self.canvas, (46, 58, 104), rect, 1)
+        draw_text(self.canvas, saves.file_label(self.current_key()),
+                  self.fonts.code(13), C.COL_TEXT, (rect.x + 10, rect.y + 5))
+        saved = not self.dirty
+        draw_text(self.canvas, "Saved" if saved else "Saving...",
+                  self.fonts.body(11), C.COL_GREEN if saved else C.COL_TEXT_DIM,
+                  (rect.right - 10, rect.y + 7), align="topright")
 
     def _draw_commands(self) -> None:
         rect = self.command_rect
@@ -662,6 +721,8 @@ class App:
             self.update(now)
             self.draw(now)
             clock.tick(C.TARGET_FPS)
+        self.sync_code()
+        self.flush_saves()
         pygame.quit()
 
 
