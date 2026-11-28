@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Answers &mdash; The Coin Mission</title>
+<style>
+@page{size:A4;margin:0}
+:root{
+  --ink:#17203a;--muted:#5a6684;--line:#cfd6ea;--line2:#b7c1da;
+  --paper:#ffffff;--tint:#f5f7fc;--navy:#17203a;
+  --gold:#9a6a08;--cyan:#0d6f7d;--pink:#a82366;--green:#0a6b3c;--red:#9b2335;--purple:#5b3fa8;
+}
+*{box-sizing:border-box}
+html{background:#dde3ee}
+body{margin:0;color:var(--ink);font:10.8pt/1.45 Verdana,Geneva,sans-serif}
+.sheet{
+  width:210mm;background:var(--paper);
+  margin:9mm auto;padding:12mm 15mm 9mm;min-height:296mm;position:relative;
+  box-shadow:0 6px 22px rgba(20,30,60,.18);
+  display:flex;flex-direction:column;page-break-after:always;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.sheet:last-child{page-break-after:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:2.5mm;margin-bottom:4mm}
+.brand{font-family:"Arial Black",Arial,sans-serif;font-size:8.6pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--gold)}
+.pg{font-family:"Courier New",monospace;font-size:8.2pt;color:var(--muted)}
+h1{font-family:"Arial Black",Arial,sans-serif;font-size:25pt;line-height:1.06;margin:1mm 0 2.5mm}
+h2{font-family:"Arial Black",Arial,sans-serif;font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
+.kick{font-family:"Courier New",monospace;font-size:8.6pt;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 1.5mm}
+.lead{font-size:10.6pt;color:var(--muted);margin:0 0 3mm;max-width:165mm}
+.part-title{border-bottom:2px solid var(--line);padding-bottom:2mm;margin-bottom:4mm}
+.namebar{display:flex;gap:8mm;margin:3mm 0 4mm;font-size:10.5pt}
+.namebar span{flex:1;display:flex;gap:3mm;align-items:baseline}
+.namebar i{flex:1;border-bottom:1px solid var(--line2);height:5mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.box{background:var(--tint);border:2px solid var(--line);padding:3.2mm 4.2mm;margin:0 0 3mm}
+.box h3{font-family:"Arial Black",Arial,sans-serif;font-size:10.5pt;margin:0 0 1.5mm;color:var(--cyan)}
+.box ol,.box ul{margin:0;padding-left:5mm}
+.box li{margin:1.2mm 0;font-size:9.9pt}
+.box p{margin:0 0 1.5mm;font-size:9.9pt}
+.box.gold{border-left:5px solid var(--gold)}
+.box.red{border-left:5px solid var(--red)}
+.box.green{border-left:5px solid var(--green)}
+.box p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:9.4pt}
+th,td{border:1px solid var(--line);padding:1.6mm 2.2mm;text-align:left;vertical-align:top}
+th{background:#eef1f8;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:.6px;text-transform:uppercase;color:var(--cyan)}
+code{font-family:Menlo,Consolas,"Courier New",monospace;font-size:.95em}
+.task{border:2px solid var(--line);border-radius:1.5mm;padding:3.2mm 4mm 2.6mm;margin:0 0 3.4mm;break-inside:avoid}
+.t-head{display:flex;align-items:center;gap:2.6mm;margin-bottom:1.6mm}
+.tnum{font-family:"Arial Black",Arial,sans-serif;font-size:11pt;background:var(--navy);color:#fff;width:8mm;height:8mm;display:grid;place-items:center;flex:0 0 auto}
+.t-head h3{font-family:"Arial Black",Arial,sans-serif;font-size:11.4pt;margin:0;line-height:1.15}
+.chip{margin-left:auto;font-family:"Courier New",monospace;font-size:7.4pt;letter-spacing:.8px;padding:1mm 1.8mm;border:1.2px solid currentColor;white-space:nowrap;background:#fff}
+.chip.type{color:var(--cyan)}.chip.predict{color:var(--gold)}.chip.fix{color:var(--red)}
+.chip.build{color:var(--green)}.chip.trace{color:var(--purple)}
+.goal{font-size:9.9pt;margin:0 0 1.9mm;color:var(--muted)}
+pre{background:#f4f6fb;border:1px solid var(--line);border-left:4px solid var(--cyan);padding:2.2mm 3.2mm;margin:0 0 2mm;font-family:Menlo,Consolas,"Courier New",monospace;font-size:9.1pt;line-height:1.36;white-space:pre-wrap;break-inside:avoid}
+pre.bug{border-left-color:var(--red)}
+pre.blank{border-left-color:var(--gold);min-height:22mm}
+.q{font-size:9.9pt;margin:1.6mm 0 0.6mm}
+.wls i{display:block;height:5.2mm;border-bottom:1px dotted #a9b3cc}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:2mm;font-family:"Courier New",monospace;font-size:8pt;color:var(--muted);display:flex;justify-content:space-between}
+.keybanner{background:var(--red);color:#fff;font-family:"Arial Black",Arial,sans-serif;text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:9.4pt;padding:2.4mm;margin:0 0 4mm}
+.answer-table{font-size:8.8pt}
+.answer-table td:first-child{font-family:"Courier New",monospace;white-space:nowrap;color:var(--gold)}
+.answer-table td:nth-child(2){width:38%}
+.answer-table code{font-size:8.6pt}
+.small{font-size:9pt;color:var(--muted)}
+.tick{list-style:none;margin:0;padding:0;font-size:9.6pt}
+.tick li{padding-left:6mm;position:relative;margin:1.4mm 0}
+.tick li:before{content:"\2610";position:absolute;left:0;font-size:11pt;color:var(--cyan);top:-1px}
+.challenge-tag{display:inline-block;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:1.4px;color:#fff;background:var(--pink);padding:1mm 2.4mm;margin-bottom:2mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:10.6pt}
+  .sheet{margin:0;box-shadow:none;width:210mm;min-height:296mm;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Teacher answers &middot; <b>The Coin Mission</b></div><div class="pg">Page 1 of 2</div></div>
+
+
+<div class="keybanner">Teacher answers &mdash; do not copy for students</div><p class="small">Answers for <b>Student 1</b> (tasks 1&ndash;23) and <b>Student 2</b> (the challenge). Student booklets: <b>student1_basics</b> and <b>student2_challenge</b>.</p><table class="answer-table"><thead><tr><th style="width:9%">Task</th><th>Expected output or code</th><th>Why</th></tr></thead><tbody><tr><td>1</td><td><code>Hello, maze!</code> (or your own greeting)</td><td>Quotes mark text; print displays it in the console.</td></tr><tr><td>2</td><td><code>Coins left: 30</code></td><td>The comma joins the pieces and adds one space.</td></tr><tr><td>3</td><td>Line 2</td><td>Line 1 has <code>coins</code> inside the quotes, so it prints the word. Line 2 reads the variable.</td></tr><tr><td>4</td><td>Welcome, Nova / Coins: 30 / Good luck!</td><td>Nova and the labels are text; 30 is a number.</td></tr><tr><td>5</td><td>30; name <code>coins</code>, value 30</td><td>Changing 30 to 50 changes the value; the name stays the same.</td></tr><tr><td>6</td><td>50</td><td>The second assignment replaces the value in the same box.</td></tr><tr><td>7</td><td>40; then 35</td><td>The right side is worked out first: 30 + 10, then 40 - 5.</td></tr><tr><td>8</td><td><code>Nova has 30 coins.</code> / <code>40</code></td><td>With <code>"30"</code>: TypeError &mdash; text cannot be added to 10.</td></tr><tr><td>9</td><td>True / False / True / False / False</td><td><code>==</code> asks a question; <code>=</code> stores a value.</td></tr><tr><td>10</td><td>False / True</td><td>Use <code>&gt;=</code>: at least 30 includes 30 itself.</td></tr><tr><td>11</td><td>Keep collecting coins!; then <code>if coins &gt;= 30:</code></td><td>30 is not bigger than 30, but it is at least 30.</td></tr><tr><td>12</td><td>Super attack ready! / Keep collecting coins!</td><td>One condition chooses one branch; never both.</td></tr><tr><td>13</td><td>IndentationError</td><td>Indent both print lines four spaces so they sit inside if/else.</td></tr><tr><td>14</td><td><code>if coins &gt;= 30:</code> + indent <code>print("Attack!")</code>; <code>else:</code> + indent <code>print("Wait.")</code></td><td>30 prints Attack!; 29 prints Wait.</td></tr></tbody></table>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 1 of 2</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Teacher answers &middot; <b>The Coin Mission</b></div><div class="pg">Page 2 of 2</div></div>
+
+
+<table class="answer-table"><thead><tr><th style="width:9%">Task</th><th>Expected output or code</th><th>Why</th></tr></thead><tbody><tr><td>15</td><td>Question text; Welcome, Nova; empty text</td><td><code>input()</code> returns whatever was typed; nothing is still text.</td></tr><tr><td>16</td><td>You chose 7 / One more is 8</td><td>Typing <code>seven</code>: ValueError &mdash; int() needs number text.</td></tr><tr><td>17</td><td>TypeError: can only concatenate str (not "int") to str</td><td>input gives text; int() converts it before adding.</td></tr><tr><td>18</td><td>Step 0 / Step 1 / Step 2</td><td>Three passes; range starts at 0.</td></tr><tr><td>19</td><td>29, 28, 27, 26, 25</td><td>25 left; range(10) leaves 20.</td></tr><tr><td>20</td><td>Hooray! twice</td><td>No calls, no output: defining does not run a function.</td></tr><tr><td>21</td><td>8 lines total</td><td>steps = 3 then 5; with 2 the total is 5.</td></tr><tr><td>22</td><td>Colon, indentation, closing bracket</td><td>Final output: Super attack ready! then 30.</td></tr><tr><td>23</td><td><code>if coins &gt;= 30:</code> branch or <code>else:</code> branch with the count</td><td>29 &rarr; Keep collecting - you have 29 coins. 34 &rarr; Super attack ready with 34 coins.</td></tr></tbody></table>
+<h3 style="font-family:'Arial Black',Arial,sans-serif;font-size:11pt;margin:5mm 0 2mm">Challenge &mdash; reference program</h3>
+<pre style="margin:0 0 2mm"><code>def walk(steps):
+    for i in range(steps):
+        print("Step", i + 1)
+
+player_name = input("What is your name? ")
+coins = int(input("How many coins? "))
+
+print("Welcome,", player_name)
+walk(3)
+coins = coins - 3
+print("Coins left:", coins)
+
+if coins &gt;= 30:
+    print("Super attack ready!")
+else:
+    print("Keep collecting coins.")</code></pre>
+<p class="small" style="margin:0 0 3mm">With Nova and 33: Welcome, Nova / Step 1 / Step 2 / Step 3 / Coins left: 30 / Super attack ready!. <b>b:</b> 33 - 3 = 30, and <code>&gt;=</code> includes 30. <b>c:</b> start with 35 coins (35 - 5 = 30). <b>d:</b> 20 coins &rarr; Coins left: 17 and Keep collecting coins. <b>e:</b> <code>range(3)</code> gives 0, 1, 2; <code>i + 1</code> prints 1, 2, 3. Test table: 33/3 &rarr; 30/attack; 20/3 &rarr; 17/keep collecting; 35/5 &rarr; 30/attack. If the player types <code>three</code>, <code>int()</code> raises ValueError.</p>
+<div class="box red" style="margin-top:0">
+  <h3>Common errors to watch for</h3>
+  <ul>
+    <li><b>SyntaxError</b> &mdash; missing colon, bracket or quote.</li>
+    <li><b>IndentationError</b> &mdash; a body line not indented four spaces under its if, else or for.</li>
+    <li><b>NameError</b> &mdash; a variable or function used before it is defined, or a different capitalisation.</li>
+    <li><b>TypeError</b> &mdash; text used where a number is needed; add <code>int()</code>.</li>
+    <li><b>ValueError</b> &mdash; <code>int()</code> given text that is not a number, such as <code>seven</code>.</li>
+  </ul>
+</div>
+
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 2 of 2</span></div>
+</section>
+</body>
+</html>

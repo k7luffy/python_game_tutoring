@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Practice &mdash; Student 1: The Basics</title>
+<style>
+@page{size:A4;margin:0}
+:root{
+  --ink:#17203a;--muted:#5a6684;--line:#cfd6ea;--line2:#b7c1da;
+  --paper:#ffffff;--tint:#f5f7fc;--navy:#17203a;
+  --gold:#9a6a08;--cyan:#0d6f7d;--pink:#a82366;--green:#0a6b3c;--red:#9b2335;--purple:#5b3fa8;
+}
+*{box-sizing:border-box}
+html{background:#dde3ee}
+body{margin:0;color:var(--ink);font:10.8pt/1.45 Verdana,Geneva,sans-serif}
+.sheet{
+  width:210mm;background:var(--paper);
+  margin:9mm auto;padding:12mm 15mm 9mm;min-height:296mm;position:relative;
+  box-shadow:0 6px 22px rgba(20,30,60,.18);
+  display:flex;flex-direction:column;page-break-after:always;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.sheet:last-child{page-break-after:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:2.5mm;margin-bottom:4mm}
+.brand{font-family:"Arial Black",Arial,sans-serif;font-size:8.6pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--gold)}
+.pg{font-family:"Courier New",monospace;font-size:8.2pt;color:var(--muted)}
+h1{font-family:"Arial Black",Arial,sans-serif;font-size:25pt;line-height:1.06;margin:1mm 0 2.5mm}
+h2{font-family:"Arial Black",Arial,sans-serif;font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
+.kick{font-family:"Courier New",monospace;font-size:8.6pt;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 1.5mm}
+.lead{font-size:10.6pt;color:var(--muted);margin:0 0 3mm;max-width:165mm}
+.part-title{border-bottom:2px solid var(--line);padding-bottom:2mm;margin-bottom:4mm}
+.namebar{display:flex;gap:8mm;margin:3mm 0 4mm;font-size:10.5pt}
+.namebar span{flex:1;display:flex;gap:3mm;align-items:baseline}
+.namebar i{flex:1;border-bottom:1px solid var(--line2);height:5mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.box{background:var(--tint);border:2px solid var(--line);padding:3.2mm 4.2mm;margin:0 0 3mm}
+.box h3{font-family:"Arial Black",Arial,sans-serif;font-size:10.5pt;margin:0 0 1.5mm;color:var(--cyan)}
+.box ol,.box ul{margin:0;padding-left:5mm}
+.box li{margin:1.2mm 0;font-size:9.9pt}
+.box p{margin:0 0 1.5mm;font-size:9.9pt}
+.box.gold{border-left:5px solid var(--gold)}
+.box.red{border-left:5px solid var(--red)}
+.box.green{border-left:5px solid var(--green)}
+.box p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:9.4pt}
+th,td{border:1px solid var(--line);padding:1.6mm 2.2mm;text-align:left;vertical-align:top}
+th{background:#eef1f8;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:.6px;text-transform:uppercase;color:var(--cyan)}
+code{font-family:Menlo,Consolas,"Courier New",monospace;font-size:.95em}
+.task{border:2px solid var(--line);border-radius:1.5mm;padding:3.2mm 4mm 2.6mm;margin:0 0 3.4mm;break-inside:avoid}
+.t-head{display:flex;align-items:center;gap:2.6mm;margin-bottom:1.6mm}
+.tnum{font-family:"Arial Black",Arial,sans-serif;font-size:11pt;background:var(--navy);color:#fff;width:8mm;height:8mm;display:grid;place-items:center;flex:0 0 auto}
+.t-head h3{font-family:"Arial Black",Arial,sans-serif;font-size:11.4pt;margin:0;line-height:1.15}
+.chip{margin-left:auto;font-family:"Courier New",monospace;font-size:7.4pt;letter-spacing:.8px;padding:1mm 1.8mm;border:1.2px solid currentColor;white-space:nowrap;background:#fff}
+.chip.type{color:var(--cyan)}.chip.predict{color:var(--gold)}.chip.fix{color:var(--red)}
+.chip.build{color:var(--green)}.chip.trace{color:var(--purple)}
+.goal{font-size:9.9pt;margin:0 0 1.9mm;color:var(--muted)}
+pre{background:#f4f6fb;border:1px solid var(--line);border-left:4px solid var(--cyan);padding:2.2mm 3.2mm;margin:0 0 2mm;font-family:Menlo,Consolas,"Courier New",monospace;font-size:9.1pt;line-height:1.36;white-space:pre-wrap;break-inside:avoid}
+pre.bug{border-left-color:var(--red)}
+pre.blank{border-left-color:var(--gold);min-height:22mm}
+.q{font-size:9.9pt;margin:1.6mm 0 0.6mm}
+.wls i{display:block;height:5.2mm;border-bottom:1px dotted #a9b3cc}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:2mm;font-family:"Courier New",monospace;font-size:8pt;color:var(--muted);display:flex;justify-content:space-between}
+.keybanner{background:var(--red);color:#fff;font-family:"Arial Black",Arial,sans-serif;text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:9.4pt;padding:2.4mm;margin:0 0 4mm}
+.answer-table{font-size:8.8pt}
+.answer-table td:first-child{font-family:"Courier New",monospace;white-space:nowrap;color:var(--gold)}
+.answer-table td:nth-child(2){width:38%}
+.answer-table code{font-size:8.6pt}
+.small{font-size:9pt;color:var(--muted)}
+.tick{list-style:none;margin:0;padding:0;font-size:9.6pt}
+.tick li{padding-left:6mm;position:relative;margin:1.4mm 0}
+.tick li:before{content:"\2610";position:absolute;left:0;font-size:11pt;color:var(--cyan);top:-1px}
+.challenge-tag{display:inline-block;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:1.4px;color:#fff;background:var(--pink);padding:1mm 2.4mm;margin-bottom:2mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:10.6pt}
+  .sheet{margin:0;box-shadow:none;width:210mm;min-height:296mm;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 1 of 13</div></div>
+
+
+
+<h1>Python Practice:<br>The Coin Mission</h1>
+<p class="lead">Twenty-three short programming tasks. You will type every program in your online Python editor, run it, and write down what happens and why.</p>
+
+<div class="namebar"><span>Name <i></i></span><span>Class <i></i></span><span>Date <i></i></span></div>
+
+<div class="box gold">
+  <h3>Start here</h3>
+  <ol>
+    <li>Open your class's online Python editor &mdash; for example <b>online-python.com</b> &mdash; in a browser. Nothing needs installing.</li>
+    <li>Type every line yourself into the editor. Do not copy and paste: typing is part of the learning.</li>
+    <li>Press <b>Run</b> (the green play button). Read the <b>Console</b> panel.</li>
+    <li>Write your answers in this booklet. On a <b>Predict</b> task, write your guess <i>before</i> you press Run.</li>
+  </ol>
+</div>
+
+<div class="box red">
+  <h3>Errors are normal</h3>
+  <p>When a program goes wrong, Python prints an error. Read the last line first: it names the error and the line number. A mistake is a clue, not a failure &mdash; every programmer sees these all day.</p>
+</div>
+
+<h2 style="margin-top:2mm">The four keys</h2>
+<p class="small" style="margin:0 0 2mm">Everything in this booklet is built from these four ideas. They are all you need for tasks 1&ndash;23.</p>
+
+<div class="cols">
+  <div class="box"><h3>Variable</h3><p>A named box that holds a value.</p><pre style="margin:0"><code>coins = 30</code></pre></div>
+  <div class="box"><h3>print()</h3><p>Displays words and values in the console.</p><pre style="margin:0"><code>print("Coins:", coins)</code></pre></div>
+  <div class="box"><h3>Comparison</h3><p>Asks a question. The answer is True or False.</p><pre style="margin:0"><code>coins &gt;= 30</code></pre></div>
+  <div class="box"><h3>if / else</h3><p>One question, two paths. Only one runs.</p><pre style="margin:0"><code>if coins &gt;= 30:
+    print("Attack!")</code></pre></div>
+</div>
+<div class="box green" style="margin-top:4mm">
+  <h3>What you need</h3>
+  <p>A browser, the online Python editor, a pencil, and this booklet. You do <b>not</b> need the maze game for these tasks.</p>
+</div>
+
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 1 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 2 of 13</div></div>
+<div class="part-title"><p class="kick">Part A &middot; Talking to the computer</p><h2>print() and text</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">1</span><h3>First words</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">Type the line, run it, then change the words inside the quotes to your own greeting and run again.</p>
+<pre class=""><code>print("Hello, maze!")</code></pre>
+<p class="q">a. Copy the console line exactly.</p><div class="wls"><i></i></div>
+<p class="q">b. Why do the words sit inside quotes?</p><div class="wls"><i></i><i></i></div>
+</article>
+<article class="task">
+<div class="t-head"><span class="tnum">2</span><h3>Two pieces</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">Predict the console line before you run. The comma joins two pieces into one print.</p>
+<pre class=""><code>print("Coins left:", 30)</code></pre>
+<p class="q">a. Your prediction:</p><div class="wls"><i></i></div>
+<p class="q">b. Now run it. Copy the real console line. Were you right?</p><div class="wls"><i></i></div>
+<p class="q">c. What does the comma do?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 2 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 3 of 13</div></div>
+<div class="part-title"><p class="kick">Part A &middot; Talking to the computer</p><h2>More prints, and the quote trap</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">3</span><h3>The quote trap</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">Read both print lines. Predict what each one shows, then run and check.</p>
+<pre class=""><code>coins = 30
+print("Coins left: coins")
+print("Coins left:", coins)</code></pre>
+<p class="q">a. Which line shows the number 30?</p><div class="wls"><i></i></div>
+<p class="q">b. Explain why the other line prints the word <code>coins</code> instead of the value.</p><div class="wls"><i></i><i></i></div>
+</article>
+<article class="task">
+<div class="t-head"><span class="tnum">4</span><h3>Three lines</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">Type the whole program and run it. Read the console from top to bottom.</p>
+<pre class=""><code>player_name = "Nova"
+coins = 30
+print("Welcome,", player_name)
+print("Coins:", coins)
+print("Good luck!")</code></pre>
+<p class="q">a. How many lines appear? Copy all of them.</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. Which values are text? Which one is a number?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 3 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 4 of 13</div></div>
+<div class="part-title"><p class="kick">Part B &middot; Boxes with names</p><h2>Variables</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">5</span><h3>Make a box</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">A variable is a box with a name. Type it, run it, then change the value.</p>
+<pre class=""><code>coins = 30
+print(coins)</code></pre>
+<p class="q">a. What does the console show?</p><div class="wls"><i></i></div>
+<p class="q">b. Write the name of the variable and its value.</p><div class="wls"><i></i></div>
+<p class="q">c. Change <code>30</code> to <code>50</code> and run again. What changed? What stayed the same?</p><div class="wls"><i></i><i></i></div>
+</article>
+<article class="task">
+<div class="t-head"><span class="tnum">6</span><h3>Change the value</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">Two assignments, one box. Predict before you run.</p>
+<pre class=""><code>coins = 30
+coins = 50
+print(coins)</code></pre>
+<p class="q">a. Predict, then run: what prints?</p><div class="wls"><i></i></div>
+<p class="q">b. Does line 2 make a <i>new</i> box or change the old one? How do you know?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 4 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 5 of 13</div></div>
+<div class="part-title"><p class="kick">Part B &middot; Boxes with names</p><h2>The maths first, then text versus numbers</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">7</span><h3>Do the maths first</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">The right side of <code>=</code> is always worked out before the value is stored. Predict, then run.</p>
+<pre class=""><code>coins = 30
+coins = coins + 10
+print(coins)</code></pre>
+<p class="q">a. Predict, then run. What prints?</p><div class="wls"><i></i></div>
+<p class="q">b. Which side of <code>=</code> is worked out first? What is <code>coins</code> after line 2?</p><div class="wls"><i></i></div>
+<p class="q">c. Now add <code>coins = coins - 5</code> and <code>print(coins)</code>. What is the last console line?</p><div class="wls"><i></i></div>
+</article>
+<article class="task">
+<div class="t-head"><span class="tnum">8</span><h3>Text or number?</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">Run the program. Then put quotes around 30 and run it again.</p>
+<pre class=""><code>player_name = "Nova"
+coins = 30
+print(player_name, "has", coins, "coins.")
+print(coins + 10)</code></pre>
+<p class="q">a. Predict both lines, then run. Copy them.</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. Now change line 2 to <code>coins = "30"</code> and run. Copy the error name. Why did the last line break?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 5 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 6 of 13</div></div>
+<div class="part-title"><p class="kick">Part C &middot; True or false</p><h2>Comparisons and the boundary</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">9</span><h3>True or false?</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">Every comparison answers True or False. Predict all five lines before you run.</p>
+<pre class=""><code>coins = 30
+print(coins == 30)
+print(coins &gt; 30)
+print(coins &gt;= 30)
+print(coins &lt; 30)
+print(coins != 30)</code></pre>
+<p class="q">a. Your five predictions, in order:</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. Now run it. Which symbol asks a question? Which symbol stores a value?</p><div class="wls"><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">10</span><h3>The boundary</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">Thirty is not bigger than thirty, but it is at least thirty. Run both lines.</p>
+<pre class=""><code>print(30 &gt; 30)
+print(30 &gt;= 30)</code></pre>
+<p class="q">a. Copy the two console lines.</p><div class="wls"><i></i></div>
+<p class="q">b. The boss rule is "at least 30 coins". Which comparison is correct, and why?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 6 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 7 of 13</div></div>
+<div class="part-title"><p class="kick">Parts C–D &middot; Boundary and two paths</p><h2>Fix the rule, then branch</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">11</span><h3>Fix the boss rule</h3><span class="chip fix">FIX</span></div>
+<p class="goal">The robot arrives with exactly 30 coins. Run the program, then change exactly one character so the attack message prints.</p>
+<pre class=""><code>coins = 30
+if coins &gt; 30:
+    print("Super attack ready!")
+else:
+    print("Keep collecting coins.")</code></pre>
+<p class="q">a. Run it. What prints?</p><div class="wls"><i></i></div>
+<p class="q">b. Write the new <code>if</code> line that makes the first message print.</p><div class="wls"><i></i></div>
+<p class="q">c. Why did that one character matter?</p><div class="wls"><i></i><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">12</span><h3>Two paths</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">One question, two paths. Predict with 34, then run with 20.</p>
+<pre class=""><code>coins = 34
+if coins &gt;= 30:
+    print("Super attack ready!")
+else:
+    print("Keep collecting coins.")</code></pre>
+<p class="q">a. Predict, then run. What prints?</p><div class="wls"><i></i></div>
+<p class="q">b. Change <code>34</code> to <code>20</code> and run again. What prints now?</p><div class="wls"><i></i></div>
+<p class="q">c. Can both messages print in one run? Explain why.</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 7 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 8 of 13</div></div>
+<div class="part-title"><p class="kick">Part D &middot; Two paths</p><h2>Repair indentation, then build</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">13</span><h3>Repair the indentation</h3><span class="chip fix">FIX</span></div>
+<p class="goal">Type the program exactly as it is, then run it. Fix the indentation until it works.</p>
+<pre class="bug"><code>coins = 30
+if coins &gt;= 30:
+print("Super attack ready!")
+else:
+print("Keep collecting coins.")</code></pre>
+<p class="q">a. Copy the error name.</p><div class="wls"><i></i></div>
+<p class="q">b. Write the corrected lines with the four spaces in place.</p><div class="wls"><i></i><i></i><i></i></div>
+<p class="q">c. Why does Python need the spaces?</p><div class="wls"><i></i><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">14</span><h3>Write the decision</h3><span class="chip build">BUILD</span></div>
+<p class="goal">Write a program from scratch. Set <code>coins = 30</code>. If coins is at least 30, print <code>"Attack!"</code>; otherwise print <code>"Wait."</code></p>
+<p class="q">a. Write your program here.</p><div class="wls"><i></i><i></i><i></i><i></i></div>
+<p class="q">b. Run it with 30. Copy the console line.</p><div class="wls"><i></i></div>
+<p class="q">c. Change <code>coins</code> to 29 and run again. What prints now?</p><div class="wls"><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 8 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 9 of 13</div></div>
+<div class="part-title"><p class="kick">Part E &middot; Asking questions</p><h2>input() and int()</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">15</span><h3>Ask my name</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">input() asks a question and waits. Type the program, run it, and type Nova when asked.</p>
+<pre class=""><code>player_name = input("What is your name? ")
+print("Welcome,", player_name)</code></pre>
+<p class="q">a. What appears on screen before you type?</p><div class="wls"><i></i></div>
+<p class="q">b. Type Nova. Copy the console line.</p><div class="wls"><i></i></div>
+<p class="q">c. Run again and press Enter with nothing typed. What does <code>input()</code> hand back?</p><div class="wls"><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">16</span><h3>Number, please</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">input() always gives text. int() turns number text into a number. Type it and try both a number and a word.</p>
+<pre class=""><code>steps = int(input("How many steps? "))
+print("You chose", steps)
+print("One more is", steps + 1)</code></pre>
+<p class="q">a. Run it and type <code>7</code>. Copy the two output lines.</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. Run again and type <code>seven</code>. Copy the error name.</p><div class="wls"><i></i></div>
+<p class="q">c. What does <code>int()</code> do?</p><div class="wls"><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 9 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 10 of 13</div></div>
+<div class="part-title"><p class="kick">Parts E–F &middot; Conversion and repetition</p><h2>Without int(), then loops</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">17</span><h3>Without int()</h3><span class="chip fix">FIX</span></div>
+<p class="goal">This program forgets the conversion. Run it with 7, read the error, then explain why int() is needed.</p>
+<pre class="bug"><code>steps = input("How many steps? ")
+print(steps + 1)</code></pre>
+<p class="q">a. Copy the error name.</p><div class="wls"><i></i></div>
+<p class="q">b. Why does <code>int()</code> fix it?</p><div class="wls"><i></i><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">18</span><h3>Repeat three times</h3><span class="chip predict">PREDICT</span></div>
+<p class="goal">A for loop repeats the indented body. Predict all three lines before running.</p>
+<pre class=""><code>for i in range(3):
+    print("Step", i)</code></pre>
+<p class="q">a. Your three predictions:</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. Now run it. How many passes does <code>range(3)</code> make?</p><div class="wls"><i></i></div>
+<p class="q">c. Why does <code>i</code> start at 0?</p><div class="wls"><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 10 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 11 of 13</div></div>
+<div class="part-title"><p class="kick">Parts F–G &middot; Repetition and named instructions</p><h2>Spend the coins, then define a command</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">19</span><h3>Spend the coins</h3><span class="chip trace">TRACE</span></div>
+<p class="goal">Every pass takes one coin. Fill in the five printed values before you run.</p>
+<pre class=""><code>coins = 30
+for i in range(5):
+    coins = coins - 1
+    print(coins)</code></pre>
+<p class="q">a. Your five predictions:</p><div class="wls"><i></i><i></i></div>
+<p class="q">b. How many coins are left when the loop ends?</p><div class="wls"><i></i></div>
+<p class="q">c. Change <code>range(5)</code> to <code>range(10)</code>. What is left now?</p><div class="wls"><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">20</span><h3>Define and call</h3><span class="chip type">TYPE &amp; RUN</span></div>
+<p class="goal">A function is a named set of instructions. Type it, run it, then delete both calls and run again.</p>
+<pre class=""><code>def cheer():
+    print("Hooray!")
+
+cheer()
+cheer()</code></pre>
+<p class="q">a. Run it. Copy the output.</p><div class="wls"><i></i></div>
+<p class="q">b. Delete both <code>cheer()</code> lines and run. What happens? Why?</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 11 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 12 of 13</div></div>
+<div class="part-title"><p class="kick">Parts G–H &middot; Functions and bug hunt</p><h2>Call a function, find three bugs</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">21</span><h3>A parameter</h3><span class="chip trace">TRACE</span></div>
+<p class="goal">The value in the call fills the slot in the definition. Run it, then change the second call.</p>
+<pre class=""><code>def move_right(steps):
+    for i in range(steps):
+        print("Move right")
+
+move_right(3)
+move_right(5)</code></pre>
+<p class="q">a. How many <code>Move right</code> lines appear in total?</p><div class="wls"><i></i></div>
+<p class="q">b. What value does <code>steps</code> receive in each call?</p><div class="wls"><i></i></div>
+<p class="q">c. Change the second call to <code>move_right(2)</code>. How many lines now?</p><div class="wls"><i></i></div>
+</article><article class="task">
+<div class="t-head"><span class="tnum">22</span><h3>Bug hunt</h3><span class="chip fix">FIX</span></div>
+<p class="goal">This program has three bugs. Run it, fix one bug at a time, and run again after each fix.</p>
+<pre class="bug"><code>coins = 30
+if coins &gt;= 30
+print("Super attack ready!")
+else:
+    print("Keep collecting coins")
+print(coins</code></pre>
+<p class="q">a. List the three fixes, in the order you made them.</p><div class="wls"><i></i><i></i><i></i><i></i></div>
+<p class="q">b. Copy the final console output.</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 12 of 13</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 13 of 13</div></div>
+<div class="part-title"><p class="kick">Part I &middot; Mix it up</p><h2>Write the coin check</h2></div>
+
+<article class="task">
+<div class="t-head"><span class="tnum">23</span><h3>Coin check</h3><span class="chip build">BUILD</span></div>
+<p class="goal">Write a program from scratch. Set <code>coins = 29</code>. If coins is at least 30, print <code>"Super attack ready with"</code>, the coin count, and <code>"coins."</code>; otherwise print <code>"Keep collecting - you have"</code>, the coin count, and <code>"coins."</code></p>
+<p class="q">a. Write your program here.</p><div class="wls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="q">b. Copy the output for 29, then change to 34 and copy that output.</p><div class="wls"><i></i><i></i></div>
+</article>
+<div class="box green" style="margin-top:1mm">
+  <h3>Before you finish</h3>
+  <ul class="tick">
+    <li>I can type a program and run it.</li>
+    <li>I can make a variable and print its value.</li>
+    <li>I can read a comparison as True or False.</li>
+    <li>I can write an if/else with the colon and four spaces.</li>
+    <li>I can ask for input and convert a number with int().</li>
+    <li>I can repeat work with a for loop.</li>
+    <li>I can define and call a function with a parameter.</li>
+  </ul>
+</div>
+
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 13 of 13</span></div>
+</section>
+</body>
+</html>

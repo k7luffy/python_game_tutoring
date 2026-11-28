@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Coin Mission &mdash; Student 2 Challenge</title>
+<style>
+@page{size:A4;margin:0}
+:root{
+  --ink:#17203a;--muted:#5a6684;--line:#cfd6ea;--line2:#b7c1da;
+  --paper:#ffffff;--tint:#f5f7fc;--navy:#17203a;
+  --gold:#9a6a08;--cyan:#0d6f7d;--pink:#a82366;--green:#0a6b3c;--red:#9b2335;--purple:#5b3fa8;
+}
+*{box-sizing:border-box}
+html{background:#dde3ee}
+body{margin:0;color:var(--ink);font:10.8pt/1.45 Verdana,Geneva,sans-serif}
+.sheet{
+  width:210mm;background:var(--paper);
+  margin:9mm auto;padding:12mm 15mm 9mm;min-height:296mm;position:relative;
+  box-shadow:0 6px 22px rgba(20,30,60,.18);
+  display:flex;flex-direction:column;page-break-after:always;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.sheet:last-child{page-break-after:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:2.5mm;margin-bottom:4mm}
+.brand{font-family:"Arial Black",Arial,sans-serif;font-size:8.6pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--gold)}
+.pg{font-family:"Courier New",monospace;font-size:8.2pt;color:var(--muted)}
+h1{font-family:"Arial Black",Arial,sans-serif;font-size:25pt;line-height:1.06;margin:1mm 0 2.5mm}
+h2{font-family:"Arial Black",Arial,sans-serif;font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
+.kick{font-family:"Courier New",monospace;font-size:8.6pt;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 1.5mm}
+.lead{font-size:10.6pt;color:var(--muted);margin:0 0 3mm;max-width:165mm}
+.part-title{border-bottom:2px solid var(--line);padding-bottom:2mm;margin-bottom:4mm}
+.namebar{display:flex;gap:8mm;margin:3mm 0 4mm;font-size:10.5pt}
+.namebar span{flex:1;display:flex;gap:3mm;align-items:baseline}
+.namebar i{flex:1;border-bottom:1px solid var(--line2);height:5mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.box{background:var(--tint);border:2px solid var(--line);padding:3.2mm 4.2mm;margin:0 0 3mm}
+.box h3{font-family:"Arial Black",Arial,sans-serif;font-size:10.5pt;margin:0 0 1.5mm;color:var(--cyan)}
+.box ol,.box ul{margin:0;padding-left:5mm}
+.box li{margin:1.2mm 0;font-size:9.9pt}
+.box p{margin:0 0 1.5mm;font-size:9.9pt}
+.box.gold{border-left:5px solid var(--gold)}
+.box.red{border-left:5px solid var(--red)}
+.box.green{border-left:5px solid var(--green)}
+.box p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:9.4pt}
+th,td{border:1px solid var(--line);padding:1.6mm 2.2mm;text-align:left;vertical-align:top}
+th{background:#eef1f8;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:.6px;text-transform:uppercase;color:var(--cyan)}
+code{font-family:Menlo,Consolas,"Courier New",monospace;font-size:.95em}
+.task{border:2px solid var(--line);border-radius:1.5mm;padding:3.2mm 4mm 2.6mm;margin:0 0 3.4mm;break-inside:avoid}
+.t-head{display:flex;align-items:center;gap:2.6mm;margin-bottom:1.6mm}
+.tnum{font-family:"Arial Black",Arial,sans-serif;font-size:11pt;background:var(--navy);color:#fff;width:8mm;height:8mm;display:grid;place-items:center;flex:0 0 auto}
+.t-head h3{font-family:"Arial Black",Arial,sans-serif;font-size:11.4pt;margin:0;line-height:1.15}
+.chip{margin-left:auto;font-family:"Courier New",monospace;font-size:7.4pt;letter-spacing:.8px;padding:1mm 1.8mm;border:1.2px solid currentColor;white-space:nowrap;background:#fff}
+.chip.type{color:var(--cyan)}.chip.predict{color:var(--gold)}.chip.fix{color:var(--red)}
+.chip.build{color:var(--green)}.chip.trace{color:var(--purple)}
+.goal{font-size:9.9pt;margin:0 0 1.9mm;color:var(--muted)}
+pre{background:#f4f6fb;border:1px solid var(--line);border-left:4px solid var(--cyan);padding:2.2mm 3.2mm;margin:0 0 2mm;font-family:Menlo,Consolas,"Courier New",monospace;font-size:9.1pt;line-height:1.36;white-space:pre-wrap;break-inside:avoid}
+pre.bug{border-left-color:var(--red)}
+pre.blank{border-left-color:var(--gold);min-height:22mm}
+.q{font-size:9.9pt;margin:1.6mm 0 0.6mm}
+.wls i{display:block;height:5.2mm;border-bottom:1px dotted #a9b3cc}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:2mm;font-family:"Courier New",monospace;font-size:8pt;color:var(--muted);display:flex;justify-content:space-between}
+.keybanner{background:var(--red);color:#fff;font-family:"Arial Black",Arial,sans-serif;text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:9.4pt;padding:2.4mm;margin:0 0 4mm}
+.answer-table{font-size:8.8pt}
+.answer-table td:first-child{font-family:"Courier New",monospace;white-space:nowrap;color:var(--gold)}
+.answer-table td:nth-child(2){width:38%}
+.answer-table code{font-size:8.6pt}
+.small{font-size:9pt;color:var(--muted)}
+.tick{list-style:none;margin:0;padding:0;font-size:9.6pt}
+.tick li{padding-left:6mm;position:relative;margin:1.4mm 0}
+.tick li:before{content:"\2610";position:absolute;left:0;font-size:11pt;color:var(--cyan);top:-1px}
+.challenge-tag{display:inline-block;font-family:"Courier New",monospace;font-size:8pt;letter-spacing:1.4px;color:#fff;background:var(--pink);padding:1mm 2.4mm;margin-bottom:2mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:10.6pt}
+  .sheet{margin:0;box-shadow:none;width:210mm;min-height:296mm;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 1 of 2</div></div>
+<div class="part-title"><p class="kick">Challenge &middot; The console coin mission</p><h2>The coin mission, end to end</h2></div>
+<p class="lead">One longer program that uses every key from the lessons: variables, <code>print()</code>, comparisons, <code>if</code>/<code>else</code>, <code>input()</code> and <code>int()</code>, a <code>for</code> loop, and a function with a parameter. Work in your online Python editor.</p>
+
+<div class="box gold">
+  <h3>Your program must</h3>
+  <ol>
+    <li>ask for the player's name and store it;</li>
+    <li>ask how many coins the player has and store a <b>number</b>;</li>
+    <li>define a function <code>walk(steps)</code> that prints <code>Step 1</code>, <code>Step 2</code>, and so on, once per step;</li>
+    <li>print a welcome that includes the name;</li>
+    <li>call <code>walk(3)</code>, then take 3 coins off the coin count and print the coins left;</li>
+    <li>print <code>"Super attack ready!"</code> if the player has at least 30 coins, otherwise <code>"Keep collecting coins."</code></li>
+  </ol>
+</div>
+
+<div class="cols">
+  <div class="box" style="margin:0"><h3>Example run</h3><pre style="margin:0;background:#fff"><code>What is your name? Nova
+How many coins? 33
+Welcome, Nova
+Step 1
+Step 2
+Step 3
+Coins left: 30
+Super attack ready!</code></pre></div>
+  <div class="box" style="margin:0"><h3>Think first</h3><p>Plan the six parts in words before you type. Which values must be converted? Where does the function go?</p><p>Finish with <code>if coins &gt;= 30:</code>, not <code>&gt;</code>.</p></div>
+</div>
+<p class="q">a. Plan your program in words, one line per part.</p><div class="wls"><i></i><i></i><i></i><i></i><i></i></div>
+<p class="q">b. Draft your program here before you type it, so you can check the order of the six parts.</p><div class="wls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 1 of 2</span></div>
+</section>
+<section class="sheet">
+<div class="sheet-head"><div class="brand">Python practice &middot; <b>The Coin Mission</b></div><div class="pg">Page 2 of 2</div></div>
+<div class="part-title"><p class="kick">Challenge &middot; Test and explain</p><h2>Run it, test it, explain it</h2></div>
+<p class="lead">Change one value at a time, run again, and record exactly what the console shows. A program you have tested is a program you can trust.</p>
+<p class="q">a. Run with Nova and 33. Copy the full console output.</p><div class="wls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="q">b. Why does a player who starts with 33 coins still attack after three steps?</p><div class="wls"><i></i><i></i></div>
+<p class="q">c. Change <code>walk(3)</code> to <code>walk(5)</code>. What starting coin count finishes on exactly 30?</p><div class="wls"><i></i></div>
+<p class="q">d. Run with 20 coins and <code>walk(3)</code>. What prints instead of the attack message?</p><div class="wls"><i></i><i></i></div>
+<p class="q">e. The loop counts from 0, so why does the screen show <code>Step 1</code> first?</p><div class="wls"><i></i><i></i></div>
+<p class="q">f. Record three runs in the table.</p>
+
+<table class="answer-table" style="margin:0 0 4mm">
+  <thead><tr><th>Run</th><th>Starting coins</th><th>Steps in <code>walk()</code></th><th>Coins left</th><th>Message printed</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </tbody>
+</table>
+
+<div class="box green">
+  <h3>Before you hand it in</h3>
+  <ul class="tick">
+    <li>My program asks for a name and stores it.</li>
+    <li>I used <code>int()</code> so the coins are a number.</li>
+    <li><code>walk(steps)</code> prints one line per step, starting at <code>Step 1</code>.</li>
+    <li>I called <code>walk(3)</code> before taking 3 coins off.</li>
+    <li>The check uses <code>&gt;= 30</code>, not <code>&gt;</code>.</li>
+    <li>I ran it with at least three different values.</li>
+  </ul>
+</div>
+<div class="foot"><span>Year 6 Digital Technologies &middot; Python Maze Adventure</span><span>Page 2 of 2</span></div>
+</section>
+</body>
+</html>

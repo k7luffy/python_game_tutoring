@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Teacher Script &mdash; Python Maze Adventure: The Coin Mission</title>
+
+<style>
+:root{--bg:#0d1024;--deep:#080a18;--panel:#181e3a;--panel2:#20284a;--edge:#344074;--edge2:#4e5ea0;--text:#e8eeff;--gold:#ffcd4a;--cyan:#4de2f0;--pink:#ff6fb5;--red:#ff5c5c;--green:#5cf096;--purple:#bd93f9;--orange:#ffb86c;--dim:#96a2c8;--faint:#5e6a94}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.58 Verdana,Geneva,sans-serif}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);pointer-events:none;z-index:5}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:Menlo,Consolas,"Courier New",monospace;font-size:.94em;color:var(--gold)}
+.banner{position:sticky;top:0;z-index:30;background:var(--pink);color:#2a0717;font-family:"Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;text-align:center;padding:9px 16px;font-size:13px}
+.topbar{position:sticky;top:37px;z-index:20;display:flex;align-items:center;gap:18px;padding:10px 24px;background:var(--deep);border-bottom:3px solid var(--edge)}
+.topbar .tb-title{font-family:"Arial Black",Arial,sans-serif;font-size:15px;letter-spacing:.04em}
+.topbar .tb-meta{font-family:"Courier New",monospace;font-size:12px;letter-spacing:1px;color:var(--dim)}
+.topbar .tb-meta span{color:var(--gold)}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);max-width:1480px;margin:0 auto}
+.rail{position:sticky;top:98px;align-self:start;max-height:calc(100vh - 70px);overflow:auto;padding:22px 16px 40px 22px;border-right:2px solid var(--edge)}
+.rail h2{font-family:"Courier New",monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.rail a{display:block;font-size:13.5px;color:var(--dim);padding:4px 0;border-left:3px solid transparent;padding-left:9px}
+.rail a:hover{color:var(--text);border-left-color:var(--cyan);text-decoration:none}
+.rail .range{display:block;font-family:"Courier New",monospace;font-size:11px;color:var(--faint);margin-top:-1px}
+.rail .spacer{height:14px}
+main{min-width:0;padding:30px 46px 90px}
+h1{font-family:"Arial Black",Arial,sans-serif;font-size:40px;line-height:1.12;margin:6px 0 10px;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--dim);max-width:820px;margin:0 0 22px}
+h2{font-family:"Arial Black",Arial,sans-serif;font-size:24px;margin:0}
+.section-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--edge);padding:6px 0 10px;margin:44px 0 8px}
+.section-head .time{font-family:"Courier New",monospace;font-size:12px;letter-spacing:1px;color:var(--gold);margin-left:auto}
+.section-intro{color:var(--dim);max-width:860px;margin:8px 0 14px}
+.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:8px 8px 0 var(--deep);padding:18px 22px;margin:16px 0}
+.panel h3{font-family:"Arial Black",Arial,sans-serif;font-size:16px;letter-spacing:.03em;margin:0 0 10px;color:var(--cyan)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+th,td{border:2px solid var(--edge);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-family:"Courier New",monospace;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+td.num{font-family:"Courier New",monospace;color:var(--gold);white-space:nowrap}
+.callout{background:var(--panel);border-left:7px solid var(--gold);box-shadow:6px 6px 0 var(--deep);padding:13px 18px;margin:16px 0}
+.callout.why{border-left-color:var(--pink)}
+.callout.why h3{color:var(--pink);margin:0 0 6px;font-family:"Arial Black",Arial,sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.callout p{margin:6px 0}
+ul.check{list-style:none;margin:8px 0;padding:0;columns:2;column-gap:28px}
+ul.check li{margin:0 0 7px;padding-left:26px;position:relative;font-size:14.5px;break-inside:avoid}
+ul.check li:before{content:"\2610";position:absolute;left:0;color:var(--cyan);font-size:17px;line-height:1.2}
+ul.check li.done:before{content:"\2611";color:var(--green)}
+.criteria{list-style:none;padding:0;margin:8px 0}
+.criteria li{padding-left:30px;position:relative;margin:8px 0;font-size:15px}
+.criteria li:before{content:"\2713";position:absolute;left:0;color:var(--green);font-family:"Arial Black",Arial,sans-serif}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 18px;margin-top:6px}
+.legend div{font-size:14px;color:var(--dim);display:flex;gap:10px;align-items:baseline}
+.legend b{flex:0 0 auto;font-family:"Courier New",monospace;font-size:11px;letter-spacing:1px;padding:2px 7px;color:var(--deep);background:var(--gold);white-space:nowrap}
+.legend .lg-do b{background:var(--gold)}
+.legend .lg-ask b{background:var(--cyan)}
+.legend .lg-watch b{background:var(--red);color:#fff}
+.legend .lg-new b{background:var(--green)}
+.legend .lg-say b{background:var(--purple)}
+.slide-script{background:var(--panel);border:3px solid var(--edge);box-shadow:8px 8px 0 var(--deep);margin:18px 0 24px}
+.ss-head{display:flex;align-items:center;gap:14px;padding:11px 16px;background:var(--panel2);border-bottom:3px solid var(--edge)}
+.ss-num{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;background:var(--cyan);color:var(--deep);font-family:"Arial Black",Arial,sans-serif;font-size:19px}
+.slide-script.off .ss-num{background:var(--gold)}
+.ss-titles{min-width:0}
+.ss-titles h3{font-family:"Arial Black",Arial,sans-serif;font-size:17px;margin:0;line-height:1.2}
+.ss-titles .kick{font-family:"Courier New",monospace;font-size:11px;letter-spacing:1.3px;color:var(--gold);text-transform:uppercase;margin-top:3px}
+.ss-time{margin-left:auto;flex:0 0 auto;font-family:"Courier New",monospace;font-size:12px;letter-spacing:.5px;color:var(--gold);border:2px solid var(--edge2);padding:4px 9px;white-space:nowrap}
+.ss-body{padding:14px 18px 4px}
+.say{margin:0 0 10px;padding:10px 14px;background:var(--deep);border-left:5px solid var(--purple);font-size:15px;font-style:italic;color:var(--text)}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;margin:10px 0;font-size:15px}
+.row .tag{align-self:start;justify-self:start;font-family:"Courier New",monospace;font-size:10.5px;letter-spacing:1.3px;padding:3px 7px;color:var(--deep);background:var(--gold);white-space:nowrap;margin-top:1px}
+.row.ask .tag{background:var(--cyan)}
+.row.watch .tag{background:var(--red);color:#fff}
+.row.new .tag{background:var(--green)}
+.row ul{margin:0;padding-left:18px}
+.row li{margin:4px 0}
+.row p{margin:4px 0}
+.row.watch{background:rgba(255,92,92,.07);border-left:4px solid var(--red);padding:9px 12px}
+.row.new{background:rgba(92,240,150,.06);border-left:4px solid var(--green);padding:9px 12px}
+.ans{color:var(--green);font-weight:bold}
+.qline{margin:5px 0}
+.qline .q{color:var(--text)}
+.ss-body .end{height:6px}
+.scroll{overflow-x:auto}
+pre{background:var(--deep);border:2px solid var(--edge);border-left:5px solid var(--cyan);padding:12px 14px;overflow-x:auto;font-family:Menlo,Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.5;color:var(--text);margin:10px 0}
+pre code{color:inherit;font-size:inherit}
+.foot{border-top:3px solid var(--edge);margin-top:46px;padding-top:14px;color:var(--faint);font-size:13px}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#111}
+ body::before{display:none}
+ .banner{background:#fff;color:#9b2335;border-bottom:2px solid #9b2335}
+ .topbar,.rail{display:none}
+ .shell{display:block;max-width:none}
+ main{padding:0}
+ h1,h2,.ss-titles h3,.panel h3{color:#111}
+ .lede,.section-intro,.rail,.legend div,.foot{color:#333}
+ .panel,.slide-script,.callout{background:#fff;border-color:#bbb;box-shadow:none}
+ .ss-head{background:#eef1f8;border-color:#bbb}
+ .ss-num{background:#d9deea;color:#111}
+ .say{background:#f5f7fb;border-left-color:#444;color:#111}
+ .row.watch,.row.new{background:#fff;border-left-color:#999}
+ .row .tag,.row.ask .tag,.row.watch .tag,.row.new .tag{background:none !important;color:#111 !important;border:1px solid #999}
+ .qline .q{color:#111}
+ .kick,.ss-time,.section-head .time,.ss-titles .kick{color:#444}
+ h2{break-after:avoid}
+ .ss-time{border-color:#999}
+ .foot{display:none}
+ .ans{color:#0a6b3c}
+ table{font-size:11px}
+ th{background:#eef1f8;color:#111}
+ th,td{border-color:#bbb}
+ td.num{color:#111}
+ code{color:#7a2f00}
+ pre{background:#f4f4f4;color:#111;border-color:#bbb}
+ .slide-script,.panel,.callout,table,tr,ul.check li{break-inside:avoid}
+ .section-head{break-after:avoid}
+ .pagebreak{break-before:page}
+ a{color:#111}
+}
+</style>
+</head>
+<body>
+
+<div class="banner">Teacher script &mdash; do not project</div>
+
+<div class="topbar"><div class="tb-title">Python Maze Adventure &middot; Teacher Script</div><div class="tb-meta">42 slides &middot; 15 quizzes &middot; <span>120&ndash;135 minutes</span></div></div>
+
+<div class="shell">
+<nav class="rail">
+<h2>Before the bell</h2>
+
+<a href="#overview">Lesson at a glance</a>
+<a href="#timing">Timing</a>
+<a href="#setup">Setup checklist</a>
+<a href="#success">Success criteria</a>
+<a href="#legend">How to read an entry</a>
+<div class="spacer"></div>
+<h2>Walkthrough</h2>
+
+<a href="#sec-hook">Hook and mission<span class="range">Slides 1&ndash;2</span></a>
+<a href="#sec-var">Part 1 &middot; Variables<span class="range">Slides 3&ndash;8</span></a>
+<a href="#sec-print">Part 1 &middot; print()<span class="range">Slides 9&ndash;12</span></a>
+<a href="#sec-comp">Part 1 &middot; Comparisons<span class="range">Slides 13&ndash;17</span></a>
+<a href="#sec-dec">Part 1 &middot; Decisions<span class="range">Slides 18&ndash;22</span></a>
+<a href="#sec-quiz">Part 1 &middot; Consolidation quiz<span class="range">Slides 23&ndash;24</span></a>
+<a href="#sec-input">Input and int()<span class="range">Slides 25&ndash;28</span></a>
+<a href="#sec-loops">for Loops<span class="range">Slides 29&ndash;33</span></a>
+<a href="#sec-func">Functions<span class="range">Slides 34&ndash;38</span></a>
+<a href="#sec-game">Meet the game<span class="range">Slides 39&ndash;40</span></a>
+<a href="#sec-maze">Maze play<span class="range">No slides</span></a>
+<a href="#sec-boss">The boss<span class="range">No slides</span></a>
+<a href="#sec-review">Review and exit ticket<span class="range">Slides 41&ndash;42</span></a>
+<a href="#sec-answers">Answer key<span class="range"></span></a>
+<a href="#sec-diff">Differentiation, risks and closing<span class="range"></span></a>
+</nav>
+<main>
+
+
+<h1>Teacher Script</h1>
+<p class="lede">Python Maze Adventure: The Coin Mission &mdash; a 42-slide, 120&ndash;135 minute Year&nbsp;6 lesson that re-teaches four foundations before it adds anything new. One entry per slide, plus the two game blocks that happen away from the deck.</p>
+
+<div class="panel" id="overview">
+  <h3>Lesson at a glance</h3>
+  <table>
+    <tbody>
+      <tr><th style="width:24%">Year level</th><td>Year 6 Digital Technologies (students aged 11&ndash;12)</td></tr>
+      <tr><th>Duration</th><td>120&ndash;135 minutes; the timing below is the 130-minute plan</td></tr>
+      <tr><th>Curriculum</th><td>AC9TDI6P02 &mdash; design algorithms involving multiple alternatives (branching) and iteration</td></tr>
+      <tr><th>Deck</th><td><code>slides.html</code> &mdash; 42 slides, 5 quick checks, 15 interactive quizzes, presenter notes on every slide</td></tr>
+      <tr><th>Prior learning</th><td>Variables, <code>print()</code>, comparisons and <code>if</code>/<code>else</code> are re-taught from the beginning in part one. Nothing is assumed.</td></tr>
+      <tr><th>New tools</th><td><code>input()</code>, <code>int()</code>, <code>for</code> loops and functions</td></tr>
+      <tr><th>Resources</th><td>Python Maze Adventure game (launcher), printed exit tickets, whiteboards, sticky note and card, one projected screen</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--dim);font-size:14px;margin:8px 0 0">Game answer key for the four routes and the boss program: <code>python_Arena/answers/answer_key.html</code> &mdash; teacher only, never projected.</p>
+</div>
+
+<div class="callout why">
+  <h3>Why this edition</h3>
+  <p>A new student has joined the group, so the previous course's revision block has been expanded into a full re-teach of variables, <code>print()</code>, comparisons and <code>if</code>/<code>else</code> &mdash; 22 slides in the Arena robot-and-maze setting, written from scratch for this group.</p>
+  <p>The session is one long lesson rather than two: the rebuild takes 50 of the 130 minutes, input and loops and functions take another 42, and the game gets 29 minutes on the clock. If time runs short, cut maze play before anything else.</p>
+</div>
+
+<h2 id="timing" style="margin-top:34px">Timing at a glance</h2>
+<table>
+  <thead><tr><th>Time</th><th>Block</th><th>Slides</th><th style="width:80px">Minutes</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0&ndash;5</td><td>Hook and mission</td><td>1&ndash;2</td><td>5</td></tr>
+    <tr><td class="num">5&ndash;55</td><td>Part 1: rebuild the four keys (variables 13, print 8, comparisons 12, decisions 11, quiz 6)</td><td>3&ndash;24</td><td>50</td></tr>
+    <tr><td class="num">55&ndash;68</td><td>input(), int(), worked example, quiz</td><td>25&ndash;28</td><td>13</td></tr>
+    <tr><td class="num">68&ndash;84</td><td>for loops and quiz</td><td>29&ndash;33</td><td>16</td></tr>
+    <tr><td class="num">84&ndash;97</td><td>Functions and quiz</td><td>34&ndash;38</td><td>13</td></tr>
+    <tr><td class="num">97&ndash;101</td><td>Meet the game</td><td>39&ndash;40</td><td>4</td></tr>
+    <tr><td class="num">101&ndash;117</td><td>Maze play</td><td>no slides</td><td>16</td></tr>
+    <tr><td class="num">117&ndash;126</td><td>Boss: Super Attack</td><td>no slides</td><td>9</td></tr>
+    <tr><td class="num">126&ndash;130</td><td>Lesson review and exit ticket</td><td>41&ndash;42</td><td>4</td></tr>
+  </tbody>
+</table>
+<div class="callout">
+  <p><b>120-minute variant:</b> trim maze play to 12 minutes and the input block to 10. <b>135-minute variant:</b> give maze play 20 minutes and add five minutes to the boss debrief.</p>
+  <p>Never cut slides 4&ndash;22. They are the reason this edition exists.</p>
+</div>
+
+<h2 id="setup" style="margin-top:34px">Setup checklist</h2>
+<ul class="check">
+  <li>Open <code>slides.html</code>, press <b>F</b> for full screen, and check the counter reads 1 / 42.</li>
+  <li>Press <b>R</b> to reset every quiz; close any quick-check cards left open from the last class.</li>
+  <li>Launch the game with the launcher and run one command; confirm the console responds.</li>
+  <li>Open the answer key on your own device only. It is not part of this script and must not be projected.</li>
+  <li>Sticky note, card and whiteboard marker ready for the variable box demonstration.</li>
+  <li>Mini whiteboards, or paper, for the quick checks and lesson review.</li>
+  <li>Exit tickets printed: one slip per student.</li>
+  <li>Projector set to 16:9; the deck scales to fit any screen.</li>
+  <li>Game sound muted unless you want it; the lesson works silently.</li>
+  <li>A clock or timer visible &mdash; the four checkpoints are 55, 84, 101 and 117 minutes.</li>
+</ul>
+
+<h2 id="success" style="margin-top:34px">Success criteria</h2>
+<p class="section-intro">By the end of the session, a student can:</p>
+<ul class="criteria">
+  <li>name a variable, store a value in it, reassign it, and print its value;</li>
+  <li>read a comparison aloud and say whether it is True or False, including the boundary value;</li>
+  <li>write an <code>if</code>/<code>else</code> with the colon, the four-space body and an aligned <code>else</code>;</li>
+  <li>ask for input and convert number text with <code>int()</code>;</li>
+  <li>build and call a function with a parameter, and plan a maze route within a coin budget.</li>
+</ul>
+
+<h2 id="legend" style="margin-top:34px">How to read each entry</h2>
+<div class="legend">
+  <div class="lg-say"><b>SAY</b><span>Words you can read almost verbatim. Quoted lines are the spoken script.</span></div>
+  <div class="lg-do"><b>DO</b><span>Teacher actions: what to type, run, point to or hand out.</span></div>
+  <div class="lg-ask"><b>ASK</b><span>Questions with the expected answer in green. Take the answer before revealing the slide.</span></div>
+  <div class="lg-watch"><b>WATCH FOR</b><span>The mistake this slide tends to produce, and how to name it.</span></div>
+  <div class="lg-new"><b>NEW STUDENT</b><span>One adjustment that keeps a first-time student included without singling them out.</span></div>
+</div>
+
+<div class="section-head" id="sec-hook"><h2>Hook and mission</h2><span class="time">Slides 1&ndash;2 &middot; 5 minutes</span></div>
+<p class="section-intro">Set the tone before any content: this is one long session, Python comes before the game, and the first half is a full re-teach for everyone.</p>
+<article class="slide-script" id="s01">
+<div class="ss-head">
+<span class="ss-num">01</span>
+<div class="ss-titles"><h3>Python Maze Adventure: The Coin Mission</h3><div class="kick">Year 6 Digital Technologies &middot; 120&ndash;135 minutes</div></div>
+<span class="ss-time">0&ndash;2 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Welcome back, everyone &mdash; and today we have one longer session instead of two short ones.&rdquo;</p>
+<p class="say">&ldquo;Before we add anything new, we rebuild four basics from last time: variables, print(), comparisons and if/else. That means everyone starts from the same place, whether you have done this before or not.&rdquo;</p>
+<p class="say">&ldquo;Python first. The maze is our practice ground, not the lesson.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Open the deck in full screen with <b>F</b> so the HUD and notes stay out of sight.</li><li>Point to the four sprites as you name them: your robot, coins, supplies, the boss.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What will the robot need to know before it can fight the boss?</span> <span class="ans">Expected: Some coins, a set of instructions, and a rule for when to attack.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Do not open the game yet. An editor on screen pulls every eye away from the teaching.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>If you have not done this before, you are in exactly the right place. Part one is a full re-teach, not a test &mdash; nobody needs to catch up quietly.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s02">
+<div class="ss-head">
+<span class="ss-num">02</span>
+<div class="ss-titles"><h3>Today&rsquo;s Mission</h3><div class="kick">The plan &middot; knowledge first</div></div>
+<span class="ss-time">2&ndash;5 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Here is the whole session on one slide, so you always know where we are.&rdquo;</p>
+<p class="say">&ldquo;First we rebuild the four keys. Then we add four tools: input and int, for loops, and functions. Then &mdash; and only then &mdash; we play the maze.&rdquo;</p>
+<p class="say">&ldquo;The stage names on this slide are the same tabs you will see in the game.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Read the four goals aloud, one per finger.</li><li>Point out that the first block is the longest. That is deliberate: it is a re-teach, not a quick warm-up.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why does the game come last?</span> <span class="ans">Expected: Because it is practice. Every command in the game maps to an idea we have already used on paper.</span></p><p class="qline"><span class="q">Which part do you think will be hardest?</span> <span class="ans">Expected: No wrong answer. Note the replies; it tells you where to slow down.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>A student who wants to skip ahead to the game. Promise them the game, and hold the order.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>You will have met two of these ideas already if you have done any Python, and you will meet all of them properly today.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-var"><h2>Part 1 &middot; Variables</h2><span class="time">Slides 3&ndash;8 &middot; 13 minutes</span></div>
+<p class="section-intro">Four teaching slides and a quick check. Aim for the box metaphor, the meaning of <code>=</code>, text versus numbers, and the three game values.</p>
+<article class="slide-script" id="s03">
+<div class="ss-head">
+<span class="ss-num">03</span>
+<div class="ss-titles"><h3>The Four Keys</h3><div class="kick">Part 1 &middot; Rebuild the foundations</div></div>
+<span class="ss-time">5&ndash;7 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;We are going to rebuild four foundations together, because a strong start helps everybody &mdash; including the people who already know some of this.&rdquo;</p>
+<p class="say">&ldquo;The four keys are variables, print(), comparisons, and if/else. If you remember one of these, you will get a turn to explain it.&rdquo;</p>
+<p class="say">&ldquo;Everything after this slide leans on these four. Nothing here is decoration.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Write the four headings across the board. Tick each one off as the class finishes it.</li><li>Say clearly that the game comes last, after the ideas.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Which of the four do you think you already know?</span> <span class="ans">Expected: Any answer. Use it to choose who explains during the next block.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Spending too long here. Two minutes, then move. The teaching happens on the next twenty slides.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Four keys is all you need to hold in your head. We will do each one slowly, and everyone will practise each one.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s04">
+<div class="ss-head">
+<span class="ss-num">04</span>
+<div class="ss-titles"><h3>A Variable Is a Box with a Name</h3><div class="kick">Revision 1 of 4 &middot; Variables</div></div>
+<span class="ss-time">7&ndash;9 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A variable is a box with a name. The label on the box says what to call it; inside the box is one value.&rdquo;</p>
+<p class="say">&ldquo;Here <code>coins</code> is the name and <code>120</code> is the value. <code>player_name</code> is another box, holding the text Nova.&rdquo;</p>
+<p class="say">&ldquo;Line three writes 150 into the same box. The name stays; only the value is replaced.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Model it with a sticky label and a card: the label is the name, the card is the value. Swap the card to show reassignment.</li><li>Write the three lines on the board and ask what is in the box after each one.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">After <code>coins = 150</code>, does that line make a new box?</span> <span class="ans">Expected: No &mdash; same box, new value. The label has not changed.</span></p><p class="qline"><span class="q">What is in the box now?</span> <span class="ans">Expected: 150.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who say &ldquo;coins is 120&rdquo; after the reassignment. Ask &ldquo;what is in the box <i>now</i>?&rdquo; rather than correcting the sentence.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Pair them with a partner for the sticky-note demo. Holding the card makes the idea physical.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s05">
+<div class="ss-head">
+<span class="ss-num">05</span>
+<div class="ss-titles"><h3>The = Sign Means &ldquo;Put It In&rdquo;</h3><div class="kick">Revision 1 of 4 &middot; Variables</div></div>
+<span class="ss-time">9&ndash;12 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;In Python the equals sign is an instruction, not a question. Work out the right side first, then put the answer in the box on the left.&rdquo;</p>
+<p class="say">&ldquo;Read every assignment aloud as &lsquo;gets&rsquo;. <code>coins = 120</code> is &lsquo;coins gets 120&rsquo;.&rdquo;</p>
+<p class="say">&ldquo;So <code>coins = coins + 30</code> looks impossible until you do the right side first: 120 plus 30 is 150, and coins gets 150.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Run the two lines. Then write <code>coins = coins - 1</code> on the board with 50 in the box and let the class work out 49.</li><li>Say &ldquo;gets&rdquo; every time you write an equals sign for the rest of the lesson.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What does <code>coins</code> hold after <code>coins = coins + 30</code>?</span> <span class="ans">Expected: 150 &mdash; the right side is worked out first.</span></p><p class="qline"><span class="q">What does <code>coins = coins - 1</code> do when coins is 50?</span> <span class="ans">Expected: Subtracts one and stores 49 back in the same box.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Reading <code>=</code> as mathematical equality. Also flag now that <code>==</code> is a different symbol that asks a question; it arrives on slide 13.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>The word &lsquo;gets&rsquo; does most of the work. If they can say it, they can read the line.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s06">
+<div class="ss-head">
+<span class="ss-num">06</span>
+<div class="ss-titles"><h3>Text or Number?</h3><div class="kick">Revision 1 of 4 &middot; Variables</div></div>
+<span class="ss-time">12&ndash;14 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Quotes make text. If a value has quotes around it, Python treats it as letters, even if it looks like a number.&rdquo;</p>
+<p class="say">&ldquo;<code>120</code> can be added to. <code>&quot;120&quot;</code> cannot &mdash; it is text that happens to contain digits.&rdquo;</p>
+<p class="say">&ldquo;A name like Nova needs quotes, because it is words. A coin count does not, because it is a number.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Point to the table and ask the class to find the line that would break a maths step.</li><li>Do not teach <code>int()</code> yet. Say only that we will have a tool for fixing number-like text later.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why does <code>&quot;Nova&quot;</code> need quotes but <code>120</code> does not?</span> <span class="ans">Expected: Quotes mark text; 120 is a number the computer can calculate with.</span></p><p class="qline"><span class="q">Which line in the table would fail if we added 1?</span> <span class="ans">Expected: <code>coins = &quot;120&quot;</code> &mdash; Python would try to join text and a number.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who insist &ldquo;120 in quotes is still a number&rdquo;. Ask them to predict what <code>&quot;120&quot; + 1</code> does, then move on.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Describe the quotes as a text jacket. If the jacket is on, it is text.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s07">
+<div class="ss-head">
+<span class="ss-num">07</span>
+<div class="ss-titles"><h3>Your Robot&rsquo;s Variables</h3><div class="kick">Revision 1 of 4 &middot; Variables</div></div>
+<span class="ss-time">14&ndash;16 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;These are the three values the game keeps for you: <code>player_name</code>, <code>coins</code>, and <code>weapon_power</code>.&rdquo;</p>
+<p class="say">&ldquo;You can read all three. The game changes <code>coins</code> every time the robot moves, because every move costs one coin.&rdquo;</p>
+<p class="say">&ldquo;Names are lowercase and case-sensitive. <code>Coins</code> with a capital C is a different name, and Python will say it is not defined.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Write the three names on the board. Underline that there are no spaces and no capitals.</li><li>Note that <code>weapon_power</code> is fixed at 5 by the game in the Create mission; students do not set it.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why would <code>Coins</code> fail?</span> <span class="ans">Expected: Because names are case-sensitive; <code>Coins</code> is not the name the game created.</span></p><p class="qline"><span class="q">Which variable changes while you play?</span> <span class="ans">Expected: <code>coins</code>, by one per move, plus rewards from gold coins and chests.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Capital letters and spaces in variable names &mdash; the two most common NameErrors in the game.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>These three are the only values you need to read today. You do not create them yourself.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s08">
+<div class="ss-head">
+<span class="ss-num">08</span>
+<div class="ss-titles"><h3>Quick Check: Boxes and Values</h3><div class="kick">Revision 1 of 4 &middot; Quick check</div></div>
+<span class="ss-time">16&ndash;18 min</span>
+</div><div class="ss-body">
+<div class="row"><span class="tag">DO</span><div><ul><li>Run this as hands up or whiteboards. Take an answer and a reason before revealing each card.</li><li>Click a card to open it; click again to close.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: is a variable a named box that holds a value?</span> <span class="ans">Expected: True.</span></p><p class="qline"><span class="q">Question 2: does <code>=</code> ask whether two things are equal?</span> <span class="ans">Expected: False &mdash; <code>==</code> asks; <code>=</code> stores.</span></p><p class="qline"><span class="q">Question 3: which line stores the number 42?</span> <span class="ans">Expected: B.</span></p><p class="qline"><span class="q">Question 4: which value can be used for maths?</span> <span class="ans">Expected: B &mdash; the number without quotes.</span></p><p class="qline"><span class="q">Question 5: what is missing from <code>player_name = Nova</code>?</span> <span class="ans">Expected: Quotes around <code>Nova</code>.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Question 5. Missing quotes is the mistake students make most often in the Create mission, so linger on it.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Answer question 1 together out loud, then let them choose for question 2.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-print"><h2>Part 1 &middot; print()</h2><span class="time">Slides 9&ndash;12 &middot; 8 minutes</span></div>
+<p class="section-intro">print() is the class's window into the machine. Keep it practical: type, run, read the console, and predict the quote trap.</p>
+<article class="slide-script" id="s09">
+<div class="ss-head">
+<span class="ss-num">09</span>
+<div class="ss-titles"><h3>print() Makes the Computer Talk</h3><div class="kick">Revision 2 of 4 &middot; print()</div></div>
+<span class="ss-time">18&ndash;20 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;<code>print()</code> displays a value on the console. It does not move the robot and it does not change any coins.&rdquo;</p>
+<p class="say">&ldquo;The first line prints the words in the quotes. The second prints the words <i>Coins left:</i> and then the value inside <code>coins</code>.&rdquo;</p>
+<p class="say">&ldquo;In the game, the console sits under the editor. You can print anything you like to check what a variable holds.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Type both lines and run them. Greet the console output as if the computer had spoken.</li><li>Ask the class what changed in the maze: nothing.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What did print actually change?</span> <span class="ans">Expected: Nothing in the maze &mdash; it only displayed text.</span></p><p class="qline"><span class="q">Which part of line two is the variable?</span> <span class="ans">Expected: <code>coins</code>, outside the quotes.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students expecting print to make the robot act. Correct with &ldquo;print only talks&rdquo;.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>The console is the window at the bottom of the editor in the game. If you can find that, you can find your output.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s10">
+<div class="ss-head">
+<span class="ss-num">10</span>
+<div class="ss-titles"><h3>Quotes Hold Words, Commas Join Pieces</h3><div class="kick">Revision 2 of 4 &middot; print()</div></div>
+<span class="ss-time">20&ndash;22 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A comma glues pieces together and adds one space between them. That space is why the output reads properly.&rdquo;</p>
+<p class="say">&ldquo;Watch the trap: a variable name inside quotes is just text. <code>print(&quot;Coins: coins&quot;)</code> prints the word coins, not the value.&rdquo;</p>
+<p class="say">&ldquo;Move the variable outside the quotes and Python reads the box.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Ask the class to predict both console lines before you reveal them.</li><li>Write the trap line on the board, run it mentally, and let the class see the difference between the two versions.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What does <code>print(&quot;Coins:&quot;, coins)</code> show when coins is 30?</span> <span class="ans">Expected: <span class='ans'>Coins: 30</span> &mdash; the comma adds the space and the value appears.</span></p><p class="qline"><span class="q">What does <code>print(&quot;Coins: coins&quot;)</code> show?</span> <span class="ans">Expected: The word <i>coins</i>, because everything inside the quotes is text.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>The quote trap. This exact mistake reappears in the Create mission, where a student prints <code>&quot;player_name&quot;</code> instead of the name the player typed.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Inside quotes: letters. Outside quotes: the value in the box. Point to each as you say it.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s11">
+<div class="ss-head">
+<span class="ss-num">11</span>
+<div class="ss-titles"><h3>What the Console Should Show</h3><div class="kick">Revision 2 of 4 &middot; print()</div></div>
+<span class="ss-time">22&ndash;24 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Cover the console on the right and predict the output line by line.&rdquo;</p>
+<p class="say">&ldquo;Three print calls give exactly three lines. The comma puts a space after the colon.&rdquo;</p>
+<p class="say">&ldquo;Capitals, commas and colons must match exactly, because in the Create mission the game compares what your console shows.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Cover the console with your hand or a window, take predictions, then reveal.</li><li>Read each output line aloud, exaggerating the space after the comma.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many lines will the program print?</span> <span class="ans">Expected: Three &mdash; one per print call.</span></p><p class="qline"><span class="q">Where does the space come from in <span class='ans'>Welcome, Nova</span>?</span> <span class="ans">Expected: The comma adds one space between the two pieces.</span></p><p class="qline"><span class="q">What would change if we wrote <code>&quot;good luck!&quot;</code> in lowercase?</span> <span class="ans">Expected: The console would show lowercase too, and an exact-match check would fail.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who ignore capitals. Say that the computer does not know you meant the same word.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Check the first line together, then let them predict the last two.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s12">
+<div class="ss-head">
+<span class="ss-num">12</span>
+<div class="ss-titles"><h3>Quick Check: Talking to the Console</h3><div class="kick">Revision 2 of 4 &middot; Quick check</div></div>
+<span class="ss-time">24&ndash;26 min</span>
+</div><div class="ss-body">
+<div class="row"><span class="tag">DO</span><div><ul><li>Pairs whisper the answer to each other before you reveal.</li><li>The check is in two columns: top-left, top-right, bottom-left, bottom-right.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: does <code>print()</code> move the robot one step?</span> <span class="ans">Expected: False &mdash; it only displays.</span></p><p class="qline"><span class="q">Question 2: how many spaces does a comma add?</span> <span class="ans">Expected: One.</span></p><p class="qline"><span class="q">Question 3: which line prints the value inside <code>coins</code>?</span> <span class="ans">Expected: A &mdash; the variable is outside the quotes.</span></p><p class="qline"><span class="q">Question 4: how do you fix <code>print(&quot;Coins: coins&quot;)</code>?</span> <span class="ans">Expected: Move <code>coins</code> outside the quotes: <code>print(&quot;Coins:&quot;, coins)</code>.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Question 4 is the quote trap in a new disguise. Ask a student to explain why the quotes hide the value.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Ask them for question 2, which has a one-word answer, then build up.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-comp"><h2>Part 1 &middot; Comparisons</h2><span class="time">Slides 13&ndash;17 &middot; 12 minutes</span></div>
+<p class="section-intro">Six operators, read aloud, then the boss boundary bug: exactly 30 coins must pass a rule written <code>&gt;= 30</code>.</p>
+<article class="slide-script" id="s13">
+<div class="ss-head">
+<span class="ss-num">13</span>
+<div class="ss-titles"><h3>Comparisons Answer True or False</h3><div class="kick">Revision 3 of 4 &middot; Comparisons</div></div>
+<span class="ss-time">26&ndash;28 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A comparison asks a question, and it always answers with exactly one of two things: True or False. Never a number.&rdquo;</p>
+<p class="say">&ldquo;Read each operator as a question: equal, not equal, bigger, smaller, at least, at most.&rdquo;</p>
+<p class="say">&ldquo;Single equals stores. Double equals asks. That one character is the difference between a program and an error.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Read the six operators aloud with the class, then point to the console example.</li><li>Say <code>!=</code> as &lsquo;is not equal to&rsquo; &mdash; it is new to some students.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What does <code>coins == 30</code> ask?</span> <span class="ans">Expected: Is coins exactly 30?</span></p><p class="qline"><span class="q">What does <code>coins != 0</code> ask?</span> <span class="ans">Expected: Is coins not zero?</span></p><p class="qline"><span class="q">What happens if you write <code>coins = 30</code> inside an if line?</span> <span class="ans">Expected: A syntax error &mdash; it is a statement, not a question.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Using a single <code>=</code> in a condition. Students will see the error message later; name it now.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Repeat after me: equal-equal asks a question. Say it twice.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s14">
+<div class="ss-head">
+<span class="ss-num">14</span>
+<div class="ss-titles"><h3>Read the Condition Out Loud</h3><div class="kick">Revision 3 of 4 &middot; Comparisons</div></div>
+<span class="ss-time">28&ndash;30 min</span>
+</div><div class="ss-body">
+<div class="row"><span class="tag">DO</span><div><ul><li>Have students say the English for each line before any reveal. Reveal one card at a time.</li><li>Keep the pace brisk; this is fluency practice, not a new concept.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q"><code>coins &gt; 0</code></span> <span class="ans">Expected: coins is more than zero.</span></p><p class="qline"><span class="q"><code>coins &gt;= 30</code></span> <span class="ans">Expected: coins is at least 30 &mdash; 30 itself counts.</span></p><p class="qline"><span class="q"><code>coins &lt;= 30</code></span> <span class="ans">Expected: coins is at most 30 &mdash; 30 itself counts.</span></p><p class="qline"><span class="q"><code>coins == 30</code></span> <span class="ans">Expected: coins is exactly 30.</span></p><p class="qline"><span class="q"><code>coins != 0</code></span> <span class="ans">Expected: coins is not zero.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Reading <code>&gt;=</code> as &lsquo;bigger than&rsquo;, which silently drops the boundary. Correct it every time.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Give them the first one to read. The pattern is the same in all five.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s15">
+<div class="ss-head">
+<span class="ss-num">15</span>
+<div class="ss-titles"><h3>The Boss Check Says No</h3><div class="kick">Revision 3 of 4 &middot; Comparisons</div></div>
+<span class="ss-time">30&ndash;33 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Here is the story. The robot starts the boss stage with 50 coins and walks the shortest route to the attack pad. That walk costs 20 coins, so the robot arrives with exactly 30.&rdquo;</p>
+<p class="say">&ldquo;The check says <code>if coins &gt; 30:</code>. Read it out loud: is coins bigger than 30? With exactly 30, the answer is False, so the attack is refused.&rdquo;</p>
+<p class="say">&ldquo;This is a boundary bug. The number that should pass is sitting exactly on the wrong side of the line.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Work through the four steps on the left: read the line, state the value, decide the answer, change one thing.</li><li>Run the buggy version mentally and read the console: <i>Not enough coins! Coins: 30</i>.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What is <code>30 &gt; 30</code>?</span> <span class="ans">Expected: False &mdash; 30 is not bigger than itself.</span></p><p class="qline"><span class="q">Which part of the line is wrong?</span> <span class="ans">Expected: The symbol, not the number 30.</span></p><p class="qline"><span class="q">What should the rule say if exactly 30 should attack?</span> <span class="ans">Expected: At least 30: <code>coins &gt;= 30</code>.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Guessing instead of tracing. Make them say the value of coins, then the answer to the comparison, then the symbol.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>The four-step routine is printed on the slide. Read steps 1 to 4 with them, then let them apply it.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s16">
+<div class="ss-head">
+<span class="ss-num">16</span>
+<div class="ss-titles"><h3>Ask the Right Question</h3><div class="kick">Revision 3 of 4 &middot; Comparisons</div></div>
+<span class="ss-time">33&ndash;36 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Change one symbol: <code>&gt;</code> becomes <code>&gt;=</code>. Now the rule says at least 30, and 30 itself passes.&rdquo;</p>
+<p class="say">&ldquo;Run three coin counts through the table: 29 is False, 30 is True, 34 is True. The boundary value sits on the True side.&rdquo;</p>
+<p class="say">&ldquo;The designers could have written a different rule, but the rule must match the message the player sees.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Change only the symbol on the board. Leave the rest of the program untouched.</li><li>Cover the result column and let the class fill it in before revealing.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Which row is the boundary?</span> <span class="ans">Expected: The row with 30 coins.</span></p><p class="qline"><span class="q">What does 30 give for <code>coins &gt;= 30</code>?</span> <span class="ans">Expected: True.</span></p><p class="qline"><span class="q">Why does the message say <i>Super attack ready</i> at exactly 30?</span> <span class="ans">Expected: Because &lsquo;at least 30&rsquo; includes 30.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who read the table as a maths exercise and miss that it is testing the rule at the edge.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>They fill in the 30 row. That row is the whole point of the slide.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s17">
+<div class="ss-head">
+<span class="ss-num">17</span>
+<div class="ss-titles"><h3>Quick Check: True, False and the Boundary</h3><div class="kick">Revision 3 of 4 &middot; Quick check</div></div>
+<span class="ss-time">36&ndash;38 min</span>
+</div><div class="ss-body">
+<div class="row"><span class="tag">DO</span><div><ul><li>Five checks, all built around the boundary. Trace questions 1 and 4 slowly on the board.</li><li>Reveal one card at a time and ask for the comparison in words.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: is <code>80 &gt;= 100</code> True?</span> <span class="ans">Expected: False &mdash; 80 is less than 100.</span></p><p class="qline"><span class="q">Question 2: which operator asks &lsquo;are they equal?&rsquo;</span> <span class="ans">Expected: B &mdash; <code>==</code>.</span></p><p class="qline"><span class="q">Question 3: is <code>120 &lt;= 30</code> True?</span> <span class="ans">Expected: False.</span></p><p class="qline"><span class="q">Question 4: is <code>30 &gt; 30</code> True?</span> <span class="ans">Expected: False &mdash; exactly on the boundary, but not bigger.</span></p><p class="qline"><span class="q">Question 5: the robot arrives with 30 coins and should attack. Which symbol?</span> <span class="ans">Expected: <code>&gt;=</code>.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Question 4 is deliberately close to question 1. Slow the class down rather than pushing on.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Do the first with the whole class; they can write 30 &gt; 30 on their whiteboard for the fourth.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-dec"><h2>Part 1 &middot; Decisions</h2><span class="time">Slides 18&ndash;22 &middot; 11 minutes</span></div>
+<p class="section-intro">if/else as two paths and one outcome. The syntax lesson is indentation; the thinking lesson is planning the rule in words first.</p>
+<article class="slide-script" id="s18">
+<div class="ss-head">
+<span class="ss-num">18</span>
+<div class="ss-titles"><h3>if Asks. The Block Answers.</h3><div class="kick">Revision 4 of 4 &middot; Decisions</div></div>
+<span class="ss-time">38&ndash;41 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;An <code>if</code> line asks a question. The indented block underneath is the answer for True. The <code>else</code> block is the answer for False.&rdquo;</p>
+<p class="say">&ldquo;Trace it with 34: the question is True, so the first print runs. Trace it with 20: False, so the else print runs.&rdquo;</p>
+<p class="say">&ldquo;Only one path ever runs. Never both.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Trace both values on the board, drawing two paths from the question.</li><li>Point to the colon at the end of the if line and to the indentation of each block.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">With 34 coins, which line runs?</span> <span class="ans">Expected: <span class='ans'>print(&quot;Super attack ready!&quot;)</span>.</span></p><p class="qline"><span class="q">With 20 coins, which line runs?</span> <span class="ans">Expected: <span class='ans'>print(&quot;Keep collecting coins.&quot;)</span>.</span></p><p class="qline"><span class="q">Can both run?</span> <span class="ans">Expected: No &mdash; one question, two paths, one outcome.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>The belief that both branches run. Also a missing colon at the end of the if line.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Point to the two branches and let them name which one is which.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s19">
+<div class="ss-head">
+<span class="ss-num">19</span>
+<div class="ss-titles"><h3>Spaces Are Part of the Code</h3><div class="kick">Revision 4 of 4 &middot; Decisions</div></div>
+<span class="ss-time">41&ndash;43 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Here is the same program with the indentation wrong. Python will not run it: the body is not indented under the question.&rdquo;</p>
+<p class="say">&ldquo;Spaces are syntax, not decoration. The body sits four spaces in, and <code>else</code> lines up with <code>if</code>.&rdquo;</p>
+<p class="say">&ldquo;Our chant for the rest of today: colon, four spaces, line up else.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Show the wrong version, ask what Python will do, then reveal the right one.</li><li>Have students fix the broken version on a whiteboard before moving on.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What error does the wrong version give?</span> <span class="ans">Expected: An indentation error &mdash; the block is not inside the if.</span></p><p class="qline"><span class="q">How far should the body move in?</span> <span class="ans">Expected: Four spaces.</span></p><p class="qline"><span class="q">Where does <code>else</code> sit?</span> <span class="ans">Expected: Directly under its <code>if</code>, at the same level.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>An <code>else</code> that is indented to match the body instead of the if line.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Have them copy the right version exactly, spaces included, then compare with a partner.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s20">
+<div class="ss-head">
+<span class="ss-num">20</span>
+<div class="ss-titles"><h3>Plan the Rule in Words</h3><div class="kick">Revision 4 of 4 &middot; Decisions</div></div>
+<span class="ss-time">43&ndash;45 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Before we write the code, we plan it in words. Pseudocode is a plan, not Python.&rdquo;</p>
+<p class="say">&ldquo;Every rule has one question, a path for True and a path for False. The actions sit indented under their path.&rdquo;</p>
+<p class="say">&ldquo;Plan in words first, write the code second. It stops you from typing a pile of lines and hoping.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Read the pseudocode aloud as English, not as code.</li><li>Ask pairs to finish the three prompts at the bottom aloud before writing anything.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What is the one question in this rule?</span> <span class="ans">Expected: Do I have at least 30 coins?</span></p><p class="qline"><span class="q">What are the two actions?</span> <span class="ans">Expected: A happy message and the super attack, or a friendly hint.</span></p><p class="qline"><span class="q">Why indented?</span> <span class="ans">Expected: So each action is visibly attached to its path.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who jump straight to typing. Hold them at words for one minute.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Write one of the prompts in words before anyone opens the game.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s21">
+<div class="ss-head">
+<span class="ss-num">21</span>
+<div class="ss-titles"><h3>Build It, Then Trace It</h3><div class="kick">Revision 4 of 4 &middot; Decisions</div></div>
+<span class="ss-time">45&ndash;47 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Now we build the program from the plan, then trace it with a table.&rdquo;</p>
+<p class="say">&ldquo;34 takes the first path, 30 takes the first path, 29 takes the else path. The condition never moves; the value does.&rdquo;</p>
+<p class="say">&ldquo;To test the other path, change the value on line one. Do not change the condition &mdash; that is how you know the rule still works.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Build the four lines together. Cover the last column of the table and take predictions.</li><li>Change <code>coins</code> to 29 and run again to show the second path.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">At exactly 30, which path runs?</span> <span class="ans">Expected: The first &mdash; <code>coins &gt;= 30</code> is True.</span></p><p class="qline"><span class="q">How do you test the else branch?</span> <span class="ans">Expected: Change the value in line 1, for example to 29.</span></p><p class="qline"><span class="q">Why not change the condition?</span> <span class="ans">Expected: Then you are testing a different rule, not the same program.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who edit the condition to force a branch during testing.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>They predict the 30 row before the reveal; it is the row that matters.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s22">
+<div class="ss-head">
+<span class="ss-num">22</span>
+<div class="ss-titles"><h3>Quick Check: if, else and Indentation</h3><div class="kick">Revision 4 of 4 &middot; Quick check</div></div>
+<span class="ss-time">47&ndash;49 min</span>
+</div><div class="ss-body">
+<div class="row"><span class="tag">DO</span><div><ul><li>This is the last check before the written quiz. Use hand gestures for indentation: flat palm at the if line, fingers stepped in for the body.</li><li>Reveal each card after a reason, not just a letter.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: do both branches run?</span> <span class="ans">Expected: False &mdash; exactly one runs.</span></p><p class="qline"><span class="q">Question 2: with 120 coins and <code>if coins &gt;= 100:</code>, which path runs?</span> <span class="ans">Expected: A &mdash; the if path.</span></p><p class="qline"><span class="q">Question 3: what fixes a body line that will not sit inside the if?</span> <span class="ans">Expected: Indent it four spaces.</span></p><p class="qline"><span class="q">Question 4: which line is the else path written as?</span> <span class="ans">Expected: B &mdash; <code>else:</code>.</span></p><p class="qline"><span class="q">Question 5: complete the block after <code>if coins &gt;= 30:</code>.</span> <span class="ans">Expected: <code>else:</code> with its own indented body.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who answer question 1 as True because they have seen both messages printed in different runs.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Answer question 3 together; the four-space rule is the one to remember.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-quiz"><h2>Part 1 &middot; Consolidation quiz</h2><span class="time">Slides 23&ndash;24 &middot; 6 minutes</span></div>
+<p class="section-intro">Six questions across the four keys. Answers: B, B, A, C, B, B. Ask for the rule behind each answer, not just the letter.</p>
+<article class="slide-script" id="s23">
+<div class="ss-head">
+<span class="ss-num">23</span>
+<div class="ss-titles"><h3>Review Quiz: The Four Keys (1)</h3><div class="kick">Consolidation quiz &middot; 1 of 2</div></div>
+<span class="ss-time">49&ndash;52 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Three questions across variables and print(). One minute, silent, all three, before anyone clicks.&rdquo;</p>
+<p class="say">&ldquo;When you answer, be ready to say the rule, not just the letter.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Give one minute of silent thinking. Then take a letter and a rule for each question before clicking.</li><li>Use the Reset button or press <b>R</b> after the discussion so the next class starts clean.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: after <code>coins = 20</code> and <code>coins = coins + 10</code>, what is coins?</span> <span class="ans">Expected: <b>B</b> &mdash; 30; the right side is worked out first.</span></p><p class="qline"><span class="q">Question 2: which value can the computer use for maths?</span> <span class="ans">Expected: <b>B</b> &mdash; the number without quotes.</span></p><p class="qline"><span class="q">Question 3: with coins = 42, what does <code>print(&quot;Coins:&quot;, coins)</code> show?</span> <span class="ans">Expected: <b>A</b> &mdash; <span class='ans'>Coins: 42</span>, with the value from the box.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who click first and think second. Insist on the minute of thinking.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>They can answer question 1 first; it repeats the slide they have just seen.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s24">
+<div class="ss-head">
+<span class="ss-num">24</span>
+<div class="ss-titles"><h3>Review Quiz: The Four Keys (2)</h3><div class="kick">Consolidation quiz &middot; 2 of 2</div></div>
+<span class="ss-time">52&ndash;55 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Three more, this time comparisons and if/else.&rdquo;</p>
+<p class="say">&ldquo;Questions two and three pair neatly: <code>30 &gt; 30</code> is False, but <code>30 &gt;= 30</code> is True. That is the whole boundary lesson in two questions.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Reveal one at a time and ask for the reason.</li><li>If the class hesitates on question three, go back to slide 16's truth table rather than re-explaining from scratch.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: with coins = 29, what does <code>coins &gt;= 30</code> give?</span> <span class="ans">Expected: <b>C</b> &mdash; False.</span></p><p class="qline"><span class="q">Question 2: what is <code>30 &gt; 30</code>?</span> <span class="ans">Expected: <b>B</b> &mdash; False.</span></p><p class="qline"><span class="q">Question 3: the robot arrives with exactly 30 coins. Which line lets it attack?</span> <span class="ans">Expected: <b>B</b> &mdash; <code>if coins &gt;= 30:</code>.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Answer leakage between neighbours. Ask for explanations in random order.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Ask them to explain question 2; it is the same comparison they traced on slide 15.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-input"><h2>Input and int()</h2><span class="time">Slides 25&ndash;28 &middot; 13 minutes</span></div>
+<p class="section-intro">Students now build the Create mission: ask for a name, store the text, print a welcome. int() is introduced for number questions, not needed for the name.</p>
+<article class="slide-script" id="s25">
+<div class="ss-head">
+<span class="ss-num">25</span>
+<div class="ss-titles"><h3>Asking for Input with input()</h3><div class="kick">Input &middot; asking a question</div></div>
+<span class="ss-time">55&ndash;58 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;<code>input()</code> puts a question on the screen, waits for the player to type an answer and press Enter, and hands the answer back to your program.&rdquo;</p>
+<p class="say">&ldquo;Whatever the player types arrives as text. A name is perfect for text, so no conversion is needed here.&rdquo;</p>
+<p class="say">&ldquo;In the game, the program pauses while the player answers. That is normal, not a crash.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Run this live if possible so the class sees the program stop and wait.</li><li>Type Nova, press Enter, and show the value stored in <code>player_name</code>.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What happens if the player presses Enter without typing?</span> <span class="ans">Expected: The variable holds an empty text value &mdash; still text.</span></p><p class="qline"><span class="q">Is the answer a number or text?</span> <span class="ans">Expected: Text, always, even if the player types digits.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who think the program has frozen. Show the pause once, deliberately.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>The pause is the program waiting for you. It is the computer being polite.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s26">
+<div class="ss-head">
+<span class="ss-num">26</span>
+<div class="ss-titles"><h3>Turning Text into Numbers with int()</h3><div class="kick">Input &middot; text to number</div></div>
+<span class="ss-time">58&ndash;62 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;<code>int()</code> turns text that looks like a whole number into an actual number the computer can calculate with.&rdquo;</p>
+<p class="say">&ldquo;Without it, <code>&quot;7&quot; + 1</code> tries to join text and a number. With it, <code>int(&quot;7&quot;) + 1</code> gives 8.&rdquo;</p>
+<p class="say">&ldquo;It only works on text that looks like a whole number. Try <code>int(&quot;seven&quot;)</code> and Python gives you a friendly error.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Show the joined-text failure first, then the fix.</li><li>Show the nested form <code>int(input(&quot;How many steps? &quot;))</code> and mention that two lines are fine if they are clearer.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why do we need int() here?</span> <span class="ans">Expected: Because input() always gives text, and text cannot be used for maths.</span></p><p class="qline"><span class="q">What does <code>int(&quot;7&quot;)</code> give?</span> <span class="ans">Expected: The number 7.</span></p><p class="qline"><span class="q">What does <code>int(&quot;seven&quot;)</code> give?</span> <span class="ans">Expected: An error &mdash; the text is not a number.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who wrap the question in int() instead of the answer: <code>int(input(...))</code> is right; <code>input(int(...))</code> is not.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Think of int() as the &lsquo;turn this into Maths&rsquo; tool. Only use it when you need to calculate.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s27">
+<div class="ss-head">
+<span class="ss-num">27</span>
+<div class="ss-titles"><h3>Putting Input Together</h3><div class="kick">Input &middot; putting it together</div></div>
+<span class="ss-time">62&ndash;65 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;This is the worked example for the Create mission. Three steps: ask for the name, store the text, print the welcome.&rdquo;</p>
+<p class="say">&ldquo;The answer from input is already text, which is exactly what a name needs, so there is no int() here.&rdquo;</p>
+<p class="say">&ldquo;In the game you will type your own version from an empty editor. The game supplies <code>weapon_power</code> at 5.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Walk through the three numbered steps beside the code.</li><li>Model the sample run: player types Nova, console shows <i>Welcome, Nova</i>, weapon power stays 5.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Where would int() be needed if the program asked for a number of steps?</span> <span class="ans">Expected: Around the input call &mdash; or on the stored answer before using it.</span></p><p class="qline"><span class="q">Why is there no second question in this mission?</span> <span class="ans">Expected: The game fixes weapon_power at 5.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Quotes around <code>player_name</code> in the print line. It prints the word, not the name.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Let them type their own name and run it before the game section.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s28">
+<div class="ss-head">
+<span class="ss-num">28</span>
+<div class="ss-titles"><h3>Input Quiz</h3><div class="kick">Input quiz &middot; 3 questions</div></div>
+<span class="ss-time">65&ndash;68 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Three quick questions. Choose, then explain your choice in one sentence.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Take the answer and the reason before revealing each feedback card.</li><li>Option a on question three is the classic nesting mistake. Show the two-step version if anyone chose it.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: what type of value does <code>input()</code> always return?</span> <span class="ans">Expected: <b>A</b> &mdash; text.</span></p><p class="qline"><span class="q">Question 2: what is <code>int(&quot;7&quot;)</code>?</span> <span class="ans">Expected: <b>B</b> &mdash; the number 7.</span></p><p class="qline"><span class="q">Question 3: which line asks for a number of steps and stores a number?</span> <span class="ans">Expected: <b>C</b> &mdash; <code>int(input(...))</code>, with the conversion outside the question.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p><code>int(input(&quot;...&quot;))</code> versus <code>input(int(&quot;...&quot;))</code>. One works; one confuses the machine.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Explain question 3 with the two-line version first, then show the one-line version.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-loops"><h2>for Loops</h2><span class="time">Slides 29&ndash;33 &middot; 16 minutes</span></div>
+<p class="section-intro">Start from the copy-paste problem, then range(), tracing, and a first game loop. Every move costs one coin, so loop counts are budget decisions.</p>
+<article class="slide-script" id="s29">
+<div class="ss-head">
+<span class="ss-num">29</span>
+<div class="ss-titles"><h3>Why Loops? The Copy-Paste Problem</h3><div class="kick">Loops &middot; the problem</div></div>
+<span class="ss-time">68&ndash;70 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Four lines to move four steps works. But what about twenty steps? Or forty?&rdquo;</p>
+<p class="say">&ldquo;Copy and paste makes a program that works and hides mistakes. Change the step count and you edit every line.&rdquo;</p>
+<p class="say">&ldquo;A loop lets us say <i>do this again</i> once, instead of repeating the line by hand.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Let the repetition feel silly. Read the four lines aloud, all four.</li><li>Ask for a prediction: how many lines for forty steps? Then point to the next slide.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many lines would forty steps need without a loop?</span> <span class="ans">Expected: Forty.</span></p><p class="qline"><span class="q">What goes wrong when you edit forty lines?</span> <span class="ans">Expected: A typo hides in the middle, and changing the count means editing every line.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who think loops are harder for beginners. Point to the edit cost, not the syntax.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>This is new for everyone today, so there is no catching up to do.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s30">
+<div class="ss-head">
+<span class="ss-num">30</span>
+<div class="ss-titles"><h3>Introducing for and range()</h3><div class="kick">Loops &middot; the tool</div></div>
+<span class="ss-time">70&ndash;74 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A <code>for</code> line says how many times to repeat. <code>range(4)</code> means four passes. The indented line underneath is the action.&rdquo;</p>
+<p class="say">&ldquo;The colon ends the for line, and the body is indented, just like an if body.&rdquo;</p>
+<p class="say">&ldquo;A print that is not indented sits outside the loop and runs once, at the end.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Type the two-line loop and run it with range(4), then range(5), then range(3).</li><li>Point to the colon and the indentation every time you retype it.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many times does <code>range(5)</code> repeat the body?</span> <span class="ans">Expected: Five times.</span></p><p class="qline"><span class="q">When does the un-indented print run?</span> <span class="ans">Expected: Once, after the loop has finished.</span></p><p class="qline"><span class="q">What error if the colon is missing?</span> <span class="ans">Expected: A syntax error.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Lost indentation and the missing colon. Also students who write <code>range(4)</code> but expect 4 moves plus one.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Copy the two lines exactly, run them, then change the number and run again. That is the whole lesson on this slide.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s31">
+<div class="ss-head">
+<span class="ss-num">31</span>
+<div class="ss-titles"><h3>Tracing a for Loop</h3><div class="kick">Loops &middot; trace it</div></div>
+<span class="ss-time">74&ndash;77 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Let us trace it before we run it. <code>range(3)</code> gives three passes, numbered from zero: 0, 1 and 2.&rdquo;</p>
+<p class="say">&ldquo;Each pass runs the whole indented body once. The coins go down by one on every pass.&rdquo;</p>
+<p class="say">&ldquo;This trace is the mental model you need when you plan a maze route.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Trace on the board, covering the coins column and letting the class fill it in.</li><li>Say the values of i aloud on each pass.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many passes?</span> <span class="ans">Expected: Three.</span></p><p class="qline"><span class="q">What is the value of the counter on the first pass?</span> <span class="ans">Expected: Zero.</span></p><p class="qline"><span class="q">How many coins are spent in total?</span> <span class="ans">Expected: Three &mdash; one per pass.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who count from one instead of zero. The count is not what matters; the three passes are.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Fill the table together, one row at a time, with them writing the coins.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s32">
+<div class="ss-head">
+<span class="ss-num">32</span>
+<div class="ss-titles"><h3>Your First Game Loop</h3><div class="kick">Loops &middot; game practice</div></div>
+<span class="ss-time">77&ndash;81 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;This is the loop inside the game. Every move costs one coin, so eight moves cost eight coins.&rdquo;</p>
+<p class="say">&ldquo;The print sits outside the loop on purpose: it reports once, at the end.&rdquo;</p>
+<p class="say">&ldquo;A loop only moves in one direction, so it needs a straight corridor. Level 1 is the safe place to test it.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Predict the coins after eight steps from 30, then after twelve steps.</li><li>Run the program in the game at level 1 and check the console.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Starting at 30 coins, what is left after eight moves?</span> <span class="ans">Expected: 22.</span></p><p class="qline"><span class="q">After changing the count to twelve?</span> <span class="ans">Expected: 18 &mdash; if the corridor is long enough.</span></p><p class="qline"><span class="q">Why does the loop hit a wall on a corner?</span> <span class="ans">Expected: It moves the same direction every pass.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who run a long loop in a short corridor and think the loop is broken.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Start at level 1 with a short count. That is the safest place to see a loop work.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s33">
+<div class="ss-head">
+<span class="ss-num">33</span>
+<div class="ss-titles"><h3>For Loop Quiz</h3><div class="kick">Loop quiz &middot; 3 questions</div></div>
+<span class="ss-time">81&ndash;84 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Three rules to check: range(n) gives n passes, the for line ends with a colon, and every move costs one coin.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Ask for the rule behind each answer before revealing.</li><li>Question three is the budget skill: loop count times one coin.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: how many times does <code>range(5)</code> repeat?</span> <span class="ans">Expected: <b>B</b> &mdash; five.</span></p><p class="qline"><span class="q">Question 2: what must the for line end with?</span> <span class="ans">Expected: <b>A</b> &mdash; a colon.</span></p><p class="qline"><span class="q">Question 3: four passes, one move per pass. How many coins?</span> <span class="ans">Expected: <b>C</b> &mdash; four coins.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Off-by-one thinking on question 1. range(5) is five, not six, and not four.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Use fingers for question 3 if the arithmetic feels shaky.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-func"><h2>Functions</h2><span class="time">Slides 34&ndash;38 &middot; 13 minutes</span></div>
+<p class="section-intro">Define, call, parameter, argument. Build <code>move_right(steps)</code> and be clear that a helper moves the robot but does not plan the route.</p>
+<article class="slide-script" id="s34">
+<div class="ss-head">
+<span class="ss-num">34</span>
+<div class="ss-titles"><h3>What Is a Function?</h3><div class="kick">Functions &middot; the idea</div></div>
+<span class="ss-time">84&ndash;87 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A function is a named set of instructions. You write it once, then call it whenever you need it.&rdquo;</p>
+<p class="say">&ldquo;The word <code>def</code> is short for define. The indented lines underneath are the instructions.&rdquo;</p>
+<p class="say">&ldquo;In this example the cheer appears twice, because the function is called twice.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Run the cheer program and point to the two call lines.</li><li>Delete the calls, run again, and show that nothing prints.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why does the word cheer appear twice?</span> <span class="ans">Expected: Because the function is called twice.</span></p><p class="qline"><span class="q">What happens if you define a function but never call it?</span> <span class="ans">Expected: Nothing prints &mdash; defining does not run it.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Confusing the definition with the call. Point to the def line, then to the bare call.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>A function is a recipe with a name. Writing the recipe does not cook anything; calling it does.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s35">
+<div class="ss-head">
+<span class="ss-num">35</span>
+<div class="ss-titles"><h3>Defining and Calling a Function</h3><div class="kick">Functions &middot; define and call</div></div>
+<span class="ss-time">87&ndash;90 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Here is the skeleton. The def line names the function. The indented block is the body. The bare call at the bottom runs it.&rdquo;</p>
+<p class="say">&ldquo;The call is not indented, because it is top-level code, outside the function.&rdquo;</p>
+<p class="say">&ldquo;Delete the call and run again: nothing happens. That is the difference between define and call.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Trace the definition line by line, then the call.</li><li>Delete the call live, run, and restore it.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why is the call not indented?</span> <span class="ans">Expected: It sits outside the function, at the top level of the program.</span></p><p class="qline"><span class="q">What does the def line do?</span> <span class="ans">Expected: Defines the function and stores it under its name; it does not run the body.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who indent the call, putting it inside the function where it never runs on its own.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Two words: def means store, call means run. Say them both each time you point.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s36">
+<div class="ss-head">
+<span class="ss-num">36</span>
+<div class="ss-titles"><h3>Adding Parameters to Functions</h3><div class="kick">Functions &middot; parameters</div></div>
+<span class="ss-time">90&ndash;93 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;A parameter is a named slot in the def line. The argument is the value you put in the slot when you call.&rdquo;</p>
+<p class="say">&ldquo;<code>move_right(3)</code> fills the slot with 3. <code>move_right(8)</code> fills the same slot with 8. The definition does not change.&rdquo;</p>
+<p class="say">&ldquo;Parameter in the definition, argument in the call. Use both words so the distinction sticks.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Trace the first call with steps = 3, then the second with steps = 8.</li><li>Ask students to write the call for five steps before revealing it.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Write the call for five steps.</span> <span class="ans">Expected: <code>move_right(5)</code>.</span></p><p class="qline"><span class="q">Which word is the parameter?</span> <span class="ans">Expected: <code>steps</code>, in the def line.</span></p><p class="qline"><span class="q">Which word is the argument?</span> <span class="ans">Expected: The number inside the call, such as 5.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Forgetting the parentheses in the call, or writing the number in the def line.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Point to the empty slot in the def line, then to the number that fills it.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s37">
+<div class="ss-head">
+<span class="ss-num">37</span>
+<div class="ss-titles"><h3>Building move_right(steps)</h3><div class="kick">Functions &middot; build it</div></div>
+<span class="ss-time">93&ndash;95 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Now we build the helper: a def line with a parameter, a for loop inside, and calls underneath.&rdquo;</p>
+<p class="say">&ldquo;Read the console: ten coins spent, from calls of 3 and 7.&rdquo;</p>
+<p class="say">&ldquo;The helper is a tool, not an answer. It moves whatever number of steps you ask for, but you still plan the route around walls and supplies.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Run the program and point to the console total.</li><li>Ask why the function is written before the calls.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Why must the function come before the calls?</span> <span class="ans">Expected: Python reads top to bottom; the name must exist before it is used.</span></p><p class="qline"><span class="q">Does the helper plan the route?</span> <span class="ans">Expected: No &mdash; it repeats one move. The student still plans the route.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who expect the helper to solve the maze. Say plainly: it moves, it does not think.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Call it once with 3 and watch the coins drop. That is enough for the first try.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s38">
+<div class="ss-head">
+<span class="ss-num">38</span>
+<div class="ss-titles"><h3>Function Quiz</h3><div class="kick">Function quiz &middot; 3 questions</div></div>
+<span class="ss-time">95&ndash;97 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Last quiz before the game. Three rules: def defines, the argument fills the parameter, and a definition must come before its calls.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Require the reason as well as the letter.</li><li>If time allows, ask students to write the two-line helper from memory on a whiteboard.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Question 1: what does <code>def</code> do?</span> <span class="ans">Expected: <b>A</b> &mdash; defines a function.</span></p><p class="qline"><span class="q">Question 2: in <code>move_right(8)</code>, what value does steps receive?</span> <span class="ans">Expected: <b>B</b> &mdash; 8.</span></p><p class="qline"><span class="q">Question 3: what happens if you call a function before its def line?</span> <span class="ans">Expected: <b>C</b> &mdash; an error; the name is not defined yet.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Question 3. Some students think Python searches the whole file first; it reads top to bottom.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>They answer question 3 using the moment we deleted the call and nothing happened.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-game"><h2>Meet the game</h2><span class="time">Slides 39&ndash;40 &middot; 4 minutes</span></div>
+<p class="section-intro">Project the game, name each region, then tell the four-level difficulty story. No routes are revealed.</p>
+<article class="slide-script" id="s39">
+<div class="ss-head">
+<span class="ss-num">39</span>
+<div class="ss-titles"><h3>Meet the Game</h3><div class="kick">Game &middot; the practice ground</div></div>
+<span class="ss-time">97&ndash;99 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;The game has three stages: Create, the maze levels, and the boss. The tabs are at the top.&rdquo;</p>
+<p class="say">&ldquo;The editor starts empty on purpose. The command strip is a reference, not starter code.&rdquo;</p>
+<p class="say">&ldquo;Ctrl + Enter runs your program &mdash; or Cmd + Enter on a Mac. The Stop button ends a run.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Open the game and point to each region: arena, level dots, Hint button, command strip, editor, console.</li><li>Show Ctrl + Enter and the Stop button once, slowly.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Where is the console?</span> <span class="ans">Expected: Under the editor panel.</span></p><p class="qline"><span class="q">Where are the hints?</span> <span class="ans">Expected: The Hint button beside the mission title.</span></p><p class="qline"><span class="q">Why is the editor empty?</span> <span class="ans">Expected: The game supplies the mission, not the answer.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students typing before reading the mission. Ask them to read the mission aloud first.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Give them an extra moment to find each region. Show them the Hint button personally.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s40">
+<div class="ss-head">
+<span class="ss-num">40</span>
+<div class="ss-titles"><h3>The Maze &ndash; Four Levels, One Budget</h3><div class="kick">Game &middot; four levels</div></div>
+<span class="ss-time">99&ndash;101 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;The four levels tell a difficulty story. Level 1 gives you enough coins to experiment. Level 2 has two routes. Level 3 forces you onto the coin, and level 4 forces a chest detour.&rdquo;</p>
+<p class="say">&ldquo;Every move costs one coin. Gold coins pay ten, chests pay twenty.&rdquo;</p>
+<p class="say">&ldquo;The final base tops you up to fifty for the boss walk. The walk costs twenty, so you arrive with exactly thirty.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Read the economy rules aloud from the slide.</li><li>Explain the top-up and the twenty-step boss walk, but do not reveal any route.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many coins does the boss walk cost?</span> <span class="ans">Expected: Twenty.</span></p><p class="qline"><span class="q">Why top up to fifty?</span> <span class="ans">Expected: So the robot reaches the pad with exactly thirty &mdash; the number the boss rule tests.</span></p><p class="qline"><span class="q">How many moves does a chest pay for?</span> <span class="ans">Expected: Twenty moves.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Revealing routes or answers. Keep maze play to about sixteen minutes so the boss still gets nine.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Start with level 1. Use the Hint button one idea at a time, and ask a neighbour before asking me.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-maze"><h2>Maze play</h2><span class="time">No slides &middot; 16 minutes</span></div>
+<p class="section-intro">Students code in the game while you circulate. Watch the clock: the boss needs the last nine minutes.</p>
+<article class="slide-script off" id="s-off">
+<div class="ss-head">
+<span class="ss-num">&#9654;</span>
+<div class="ss-titles"><h3>Maze play (no slides)</h3><div class="kick">Game &middot; levels 1&ndash;4</div></div>
+<span class="ss-time">101&ndash;117 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;The deck stays on slide 40. From here, the game is the lesson.&rdquo;</p>
+<p class="say">&ldquo;You have sixteen minutes. Read the mission, plan the route in words, then type. Use the Hint button one idea at a time.&rdquo;</p>
+<p class="say">&ldquo;Saving coins is part of the puzzle: every move costs one.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Students work individually or in pairs. You circulate, ask one question per stuck pair, and avoid typing for them.</li><li>Watch the clock: starting the boss at 117 minutes is the plan. If the class is behind, shorten to levels 1 and 2 rather than cutting the boss.</li><li>Keep the answer key closed; use the game's own hints.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">How many coins will your route cost?</span> <span class="ans">Expected: The number of moves; ask them to count before typing.</span></p><p class="qline"><span class="q">Which level forced you to change the route?</span> <span class="ans">Expected: Level 3 or 4; use the answer to lead the boss discussion.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Students who run long programs without predicting the cost; students who collect the chest out of fear rather than arithmetic.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Start at level 1 and take the Hint one step at a time. A neighbour can show you the editor before you type.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-boss"><h2>The boss</h2><span class="time">No slides &middot; 9 minutes</span></div>
+<p class="section-intro">Walk to the attack pad, then write the guarded attack. The lesson's comparison and if/else work comes together here.</p>
+<article class="slide-script off" id="s-off">
+<div class="ss-head">
+<span class="ss-num">&#9654;</span>
+<div class="ss-titles"><h3>The boss (no slides)</h3><div class="kick">Game &middot; Super Attack</div></div>
+<span class="ss-time">117&ndash;126 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Last stage. Walk the robot to the cyan attack pad, then write the function that checks the coins and fires.&rdquo;</p>
+<p class="say">&ldquo;You arrive with exactly thirty coins. The rule must let thirty through, so which comparison do you need?&rdquo;</p>
+<p class="say">&ldquo;The boss only falls if the fire call sits inside the coin check.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Let students walk the pad route first; the shortest walk is twenty steps and costs twenty coins.</li><li>Then students write <code>super_attack()</code> from an empty editor, calling <code>fire_super_attack()</code> inside <code>if coins &gt;= 30:</code>.</li><li>If a pair finishes early, ask them to add an else message.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Which comparison lets exactly thirty coins attack?</span> <span class="ans">Expected: <code>&gt;=</code>.</span></p><p class="qline"><span class="q">Why does the boss ignore <code>fire_super_attack()</code> outside the if?</span> <span class="ans">Expected: The game requires the guard; it is checking the rule, not just the call.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>The fire line outside the if, a missing function call, and the old <code>&gt;</code> symbol.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Walk the pad route with them once, then let them write the three lines with the deck's slide 21 still in mind.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-review"><h2>Review and exit ticket</h2><span class="time">Slides 41&ndash;42 &middot; 4 minutes</span></div>
+<p class="section-intro">Quick verbal review, tick the success criteria, then a two-minute written exit ticket.</p>
+<article class="slide-script" id="s41">
+<div class="ss-head">
+<span class="ss-num">41</span>
+<div class="ss-titles"><h3>Lesson Review</h3><div class="kick">Review &middot; last 5 minutes</div></div>
+<span class="ss-time">126&ndash;128 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Eight quick answers, then five success criteria to tick off.&rdquo;</p>
+<p class="say">&ldquo;I am not re-teaching anything now. I am checking what stuck, so I know what to revisit next lesson.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Use quick hands or whiteboards. Keep the pace brisk and note who hesitates.</li><li>Tick the five success criteria on the board as the class confirms them.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">What is a variable?</span> <span class="ans">Expected: A named box that holds a value.</span></p><p class="qline"><span class="q">What does <code>coins = coins - 1</code> do?</span> <span class="ans">Expected: Works out the right side first, then stores the new value in coins.</span></p><p class="qline"><span class="q">What does <code>print(&quot;Coins:&quot;, coins)</code> show?</span> <span class="ans">Expected: The words <i>Coins:</i>, one space, then the value.</span></p><p class="qline"><span class="q">How many times does <code>range(3)</code> repeat?</span> <span class="ans">Expected: Three times.</span></p><p class="qline"><span class="q">What does <code>int()</code> do?</span> <span class="ans">Expected: Turns number text into a number.</span></p><p class="qline"><span class="q">What is a parameter?</span> <span class="ans">Expected: A named slot in a def line that receives an argument.</span></p><p class="qline"><span class="q">Which comparison includes exactly 30?</span> <span class="ans">Expected: <code>&gt;=</code>.</span></p><p class="qline"><span class="q">What does <code>def</code> do?</span> <span class="ans">Expected: Defines a function that can be called later.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>Turning the review into a second lesson. If a student is unsure, note it for next time and move on.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Ask them one question they can answer confidently, and one they would like to revisit.</p></div></div>
+<div class="end"></div></div></article>
+<article class="slide-script" id="s42">
+<div class="ss-head">
+<span class="ss-num">42</span>
+<div class="ss-titles"><h3>Exit Ticket</h3><div class="kick">Exit ticket &middot; four answers</div></div>
+<span class="ss-time">128&ndash;130 min</span>
+</div><div class="ss-body">
+<p class="say">&ldquo;Four questions on a slip. Two minutes, no talking, then hand them to me.&rdquo;</p>
+<p class="say">&ldquo;This tells me what to revisit next lesson, so answer for yourself, not for your neighbour.&rdquo;</p>
+<div class="row"><span class="tag">DO</span><div><ul><li>Hand out slips or ask students to write on a card. Two minutes, then collect.</li><li>Sort into ready and revisit as you collect.</li></ul></div></div>
+<div class="row ask"><span class="tag">ASK</span><div><p class="qline"><span class="q">Card 1: write a loop that moves five steps to the right.</span> <span class="ans">Expected: <code>for i in range(5):</code> with an indented <code>move_one_step_right()</code>.</span></p><p class="qline"><span class="q">Card 2: ask for the player's name and store it.</span> <span class="ans">Expected: <code>player_name = input(&quot;What is your name? &quot;)</code>.</span></p><p class="qline"><span class="q">Card 3: write a two-line decision that attacks with at least 30 coins.</span> <span class="ans">Expected: <code>if coins &gt;= 30:</code> with an indented print, then <code>else:</code> with an indented print.</span></p><p class="qline"><span class="q">Card 4: why use a function?</span> <span class="ans">Expected: It names a reusable block: write it once, call it many times, change a parameter instead of copying lines.</span></p></div></div>
+<div class="row watch"><span class="tag">WATCH FOR</span><div><p>A decision card with no else, or with missing indentation. Both are the day's key skills.</p></div></div>
+<div class="row new"><span class="tag">NEW STUDENT</span><div><p>Allow three of the four answers if time is short; mark the decision card either way.</p></div></div>
+<div class="end"></div></div></article>
+<div class="section-head" id="sec-answers"><h2>Answer key</h2><span class="time">Teacher reference</span></div>
+<p class="section-intro">Every quick check, quiz, review prompt and exit ticket answer in one place. Keep this section closed while the deck is projected.</p>
+
+<div class="panel">
+  <h3>Quick checks</h3>
+  <table>
+    <thead><tr><th style="width:110px">Slide</th><th>Task</th><th>Answers</th></tr></thead>
+    <tbody>
+      <tr><td class="num">8</td><td>Boxes and Values (5 cards)</td><td>1 True &middot; 2 False (<code>=</code> stores, <code>==</code> asks) &middot; 3 B &middot; 4 B &middot; 5 add quotes around <code>Nova</code></td></tr>
+      <tr><td class="num">12</td><td>Talking to the Console (4 cards)</td><td>1 False &middot; 2 One space &middot; 3 A &middot; 4 move <code>coins</code> outside the quotes</td></tr>
+      <tr><td class="num">14</td><td>Read the Condition (5 cards)</td><td><code>coins &gt; 0</code> more than zero &middot; <code>&gt;= 30</code> at least 30 &middot; <code>&lt;= 30</code> at most 30 &middot; <code>== 30</code> exactly 30 &middot; <code>!= 0</code> not zero</td></tr>
+      <tr><td class="num">17</td><td>True, False and the Boundary (5 cards)</td><td>1 False &middot; 2 B &middot; 3 False &middot; 4 False (boundary) &middot; 5 use <code>&gt;=</code></td></tr>
+      <tr><td class="num">22</td><td>if, else and Indentation (5 cards)</td><td>1 False &middot; 2 A &middot; 3 indent four spaces &middot; 4 B &middot; 5 <code>else:</code> with its own body</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="panel">
+  <h3>Quiz slides (5 &times; 3 questions = 15 interactive quizzes)</h3>
+  <table>
+    <thead><tr><th style="width:110px">Slide</th><th>Quiz</th><th>Answers</th></tr></thead>
+    <tbody>
+      <tr><td class="num">23</td><td>Review Quiz: The Four Keys (1)</td><td>B &middot; B &middot; A</td></tr>
+      <tr><td class="num">24</td><td>Review Quiz: The Four Keys (2)</td><td>C &middot; B &middot; B</td></tr>
+      <tr><td class="num">28</td><td>Input Quiz</td><td>A &middot; B &middot; C</td></tr>
+      <tr><td class="num">33</td><td>For Loop Quiz</td><td>B &middot; A &middot; C</td></tr>
+      <tr><td class="num">38</td><td>Function Quiz</td><td>A &middot; B &middot; C</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="panel">
+  <h3>Lesson review and exit ticket</h3>
+  <table>
+    <thead><tr><th style="width:110px">Slide</th><th>Prompt</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td class="num">41</td><td>What is a variable?</td><td>A named box that holds a value.</td></tr>
+      <tr><td class="num">41</td><td><code>coins = coins - 1</code></td><td>Right side first, then store the new value.</td></tr>
+      <tr><td class="num">41</td><td><code>print(&quot;Coins:&quot;, coins)</code></td><td>Words, one space from the comma, then the value.</td></tr>
+      <tr><td class="num">41</td><td><code>range(3)</code></td><td>Three passes.</td></tr>
+      <tr><td class="num">41</td><td><code>int()</code></td><td>Turns number text into a number.</td></tr>
+      <tr><td class="num">41</td><td>Parameter</td><td>A named slot in a definition that receives an argument.</td></tr>
+      <tr><td class="num">41</td><td>Comparison that includes 30</td><td><code>&gt;=</code></td></tr>
+      <tr><td class="num">41</td><td><code>def</code></td><td>Defines a function for later calls.</td></tr>
+      <tr><td class="num">42</td><td>Loop five steps</td><td><code>for i in range(5):</code> + indented move.</td></tr>
+      <tr><td class="num">42</td><td>Ask and store a name</td><td><code>player_name = input(&quot;What is your name? &quot;)</code></td></tr>
+      <tr><td class="num">42</td><td>Decision, at least 30</td><td><code>if coins &gt;= 30:</code> / <code>else:</code>, each with an indented print.</td></tr>
+      <tr><td class="num">42</td><td>Why a function?</td><td>Write once, call many times, change a parameter instead of copying lines.</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--dim);font-size:14px">Game routes and the full boss program are in <code>python_Arena/answers/answer_key.html</code>. That file is teacher-only; do not project it.</p>
+</div>
+
+<div class="section-head" id="sec-diff"><h2>Differentiation, risks and closing</h2><span class="time">Teacher reference</span></div>
+<p class="section-intro">Support, core and extension adjustments, the four risks worth rehearsing, and the before, during and after checklist.</p>
+
+<div class="panel">
+  <h3>Differentiation</h3>
+  <table>
+    <thead><tr><th style="width:22%">Area</th><th>Support</th><th>Core</th><th>Extension</th></tr></thead>
+    <tbody>
+      <tr><td>Variables</td><td>Hold the label and card; copy <code>coins = 120</code> exactly.</td><td>Predict each reassignment.</td><td>Explain why <code>Coins</code> fails before the teacher does.</td></tr>
+      <tr><td>print()</td><td>Read the console line aloud; fix the quote trap with a partner.</td><td>Predict three-line output.</td><td>Write a four-line program that prints a label, a value and a sentence.</td></tr>
+      <tr><td>Comparisons</td><td>Use a number line; mark 30 on both sides of the boundary.</td><td>Read all six operators aloud.</td><td>Write a rule that passes at 30 but fails at 29 and 31.</td></tr>
+      <tr><td>if / else</td><td>Use the wrong/right pair; copy the indentation physically.</td><td>Build from pseudocode.</td><td>Add a second condition or a nested check.</td></tr>
+      <tr><td>input / int</td><td>Two-line version: store the text, then convert.</td><td>One-line nested form.</td><td>Ask for steps and use the number in a range.</td></tr>
+      <tr><td>Loops</td><td>Trace range(3) with tokens on the desk.</td><td>Predict coins after eight moves.</td><td>Write two loops for an L-shaped route.</td></tr>
+      <tr><td>Functions</td><td>Call a provided function before writing one.</td><td>Build <code>move_right(steps)</code>.</td><td>Add a second helper and combine them.</td></tr>
+      <tr><td>Game</td><td>Level 1 only; Hint after each attempt.</td><td>Levels 1&ndash;4 in the time allowed.</td><td>Shortest route with the chest; write the boss rule unaided.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="panel">
+  <h3>Risks worth rehearsing</h3>
+  <table>
+    <thead><tr><th style="width:24%">Risk</th><th>Early signal</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><td>Timing overrun in part one</td><td>Quick checks run long; comparisons still shaky at 40 minutes.</td><td>Trim discussion, not slides 4&ndash;22. Cut maze play first; keep the boss.</td></tr>
+      <tr><td>The quote trap</td><td>A student prints a variable name with quotes and calls it broken.</td><td>Point to the quotes and ask what is inside them.</td></tr>
+      <tr><td>Indentation errors</td><td>Program refuses to run with a caret under a line.</td><td>Use the chant: colon, four spaces, line up else.</td></tr>
+      <tr><td>Game pulls focus</td><td>Students open the game early or ignore the mission text.</td><td>Close the game until slide 39; read the mission aloud before typing.</td></tr>
+      <tr><td>New student confidence</td><td>Silent during quick checks; copies answers.</td><td>Offer the first, easy answer; pair them with a calm partner.</td></tr>
+      <tr><td>Technology failure</td><td>pygame missing, projector unavailable.</td><td>Use the deck alone; the teacher script carries every answer. Launchers repair pygame.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="panel">
+  <h3>Closing checklist</h3>
+  <table>
+    <thead><tr><th style="width:22%">Before</th><th>During</th><th>After</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><ul><li>Deck open; <b>R</b> pressed to reset</li><li>Game launched and tested</li><li>Answer key on teacher device only</li><li>Tickets and whiteboards ready</li></ul></td>
+        <td><ul><li>Say the rule behind every answer</li><li>Keep the game closed until slide 39</li><li>Watch the clock at 55, 84, 101 and 117</li><li>Protect the nine boss minutes</li></ul></td>
+        <td><ul><li>Press <b>R</b> to clear quizzes</li><li>Sort exit tickets into ready / revisit</li><li>Note two ideas to revisit next lesson</li><li>Save any student code worth sharing</li></ul></td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="color:var(--dim);font-size:14px">Printing: A4 portrait. The teacher script hides its navigation and keeps each slide entry on one page; the deck prints one slide per landscape page when printed from the browser.</p>
+</div>
+
+<p class="foot">Self-contained teacher script for <code>slides.html</code>. No external fonts, scripts or images. Australian English throughout. Game routes: see the separate teacher answer key in the Arena project.</p>
+
+</main>
+</div>
+</body>
+</html>
